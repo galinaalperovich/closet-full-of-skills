@@ -6,13 +6,13 @@
 
 AI Agents · Claude Code · Codex · Agent Skills · MCP
 
-Galina Alperovich · November 2026
+December 1, 2026
 
 # A Closet Full of Skills and Nothing to Wear: The More Skills You Install, the Less Often Your Agent Picks the Right One (MCP Tools Hold Up Better)
 
 *I installed up to 1,000 skills and ~800 MCP tools in Claude Code and Codex, and measured how often the agent still picked the one each request was written for.*
 
-The experiment, data, and analysis: [github.com/galinaalperovich/closet-full-of-skills](https://github.com/galinaalperovich/closet-full-of-skills). Every request, every result record, and every script, so you can reproduce all the numbers (for free).
+The experiment, data, and analysis: [GitHub repo](https://github.com/galinaalperovich/closet-full-of-skills). Every request, every result record, and every script, so you can reproduce all the numbers (for free).
 
 A skill to check your own agent: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill) (see [a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/))
 

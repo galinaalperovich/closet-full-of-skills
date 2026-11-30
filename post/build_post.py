@@ -290,12 +290,12 @@ body = f"""
 <article>
 <figure class="hero">{fig["fig_hero"]}</figure>
 <div class="tags">AI Agents · Claude Code · Codex · Agent Skills · MCP</div>
-<div class="byline">Galina Alperovich · November 2026</div>
+<div class="byline">December 1, 2026</div>
 <h1>A Closet Full of Skills and Nothing to Wear: The More Skills You Install, the Less Often Your Agent Picks the Right One (MCP Tools Hold Up Better)</h1>
 <p class="dek" data-desc="I installed up to 1,000 skills and ~800 MCP tools in Claude Code and Codex. The skill each request was written for went from being picked {RNG(E1[(m, "alone")]["rate"] for m in ALLM)}% of the time to {RNG(E1[(m, "crowd1000")]["rate"] for m in ALLM)}%, depending on the model. In Claude Code, single-step MCP tool selection fell much less, from {RNG(E2[(m, "mcp_alone")]["nonbrowser_rate"] for m in C3)}% to {RNG(E2[(m, "mcp_crowdall")]["nonbrowser_rate"] for m in C3)}%, and held steady from ~200 to ~800 tools.">I installed up to 1,000 skills and ~800 MCP tools in Claude Code and Codex, and measured how often the agent still picked the one each request was written for.</p>
 
 <div class="repobox">
-<div><span class="lbl">The experiment, data, and analysis:</span> {A(L["repo"], "github.com/galinaalperovich/closet-full-of-skills")}. Every request, every result record, and every script, so you can reproduce all the numbers (for free).</div>
+<div><span class="lbl">The experiment, data, and analysis:</span> {A(L["repo"], "GitHub repo")}. Every request, every result record, and every script, so you can reproduce all the numbers (for free).</div>
 <div><span class="lbl">A skill to check your own agent:</span> {A(L["fitroom"], "Fitting Room")} (see {A(L["fitdemo"], "a demo report")})</div>
 </div>
 
