@@ -23,6 +23,7 @@ css += """
 h2[id],h3[id]{scroll-margin-top:1rem}
 .ci{color:var(--muted);opacity:.72;font-size:.85em;white-space:nowrap}
 tr.row-good td{background:var(--row-good)} tr.row-bad td{background:var(--row-bad)} tr.row-warn td{background:var(--row-warn)}
+article>.byline{margin:-.3rem 0 .6rem}
 figure.hero{margin:.2rem 0 1.4rem;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);padding:1.1rem 1.3rem .7rem}
 details.fold{margin:2rem 0 0} details.fold>summary{cursor:pointer} details.fold>summary>h2{display:inline-block;margin:0;vertical-align:middle}
 details.fold[open]>summary{margin-bottom:1rem} details.fold>summary::marker{color:var(--muted)}
@@ -289,9 +290,8 @@ R3_EXAMPLES = """<li>“Merge invoice-jan.pdf and invoice-feb.pdf in this folder
 body = f"""
 <article>
 <figure class="hero">{fig["fig_hero"]}</figure>
-<div class="tags">AI Agents · Claude Code · Codex · Agent Skills · MCP</div>
-<div class="byline">December 1, 2026</div>
 <h1>A Closet Full of Skills and Nothing to Wear: The More Skills You Install, the Less Often Your Agent Picks the Right One (MCP Tools Hold Up Better)</h1>
+<div class="byline">December 1, 2026</div>
 <p class="dek" data-desc="I installed up to 1,000 skills and ~800 MCP tools in Claude Code and Codex. The skill each request was written for went from being picked {RNG(E1[(m, "alone")]["rate"] for m in ALLM)}% of the time to {RNG(E1[(m, "crowd1000")]["rate"] for m in ALLM)}%, depending on the model. In Claude Code, single-step MCP tool selection fell much less, from {RNG(E2[(m, "mcp_alone")]["nonbrowser_rate"] for m in C3)}% to {RNG(E2[(m, "mcp_crowdall")]["nonbrowser_rate"] for m in C3)}%, and held steady from ~200 to ~800 tools.">I installed up to 1,000 skills and ~800 MCP tools in Claude Code and Codex, and measured how often the agent still picked the one each request was written for.</p>
 
 <div class="repobox">
