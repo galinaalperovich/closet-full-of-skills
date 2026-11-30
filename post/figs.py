@@ -63,31 +63,72 @@ def hero_dots(x, y, s, n, r):
         o.append(f'<circle cx="{x + d * (i + .5) + jx:.1f}" cy="{y + (s - rows_ * d) / 2 + d * (j + .5) + jy:.1f}" r="{r}"/>')
     return o, (x + d * (ti + .5), y + (s - rows_ * d) / 2 + d * (tj + .5))
 e1h = {(r["model"], r["setup"]): r for r in rd("e1_rates.csv")}
-# The big number is the range across four models; the strongest model, Fable, is shown on its own line, because at
-# 1,020 skills it sits far from the rest and one range from 10 to 72 percent would hide the decline.
-_rng = lambda s: (lambda v: f"{min(v)}–{max(v)}%")([round(100 * F(e1h[(m, s)]["rate"])) for m in ALLM if m != "fable"])
-_fab = lambda s: f'{round(100 * F(e1h[("fable", s)]["rate"]))}%'
-HS, HG, HX0, HY0 = 240, 44, 60, 108
+# A line chart whose x-axis ticks are the closets: the same skill alone, then among 20, 220 and 1,020 others. One line per
+# model, labelled at its end. A shaded band marks the step where the harness starts cutting the listing, and a note on
+# the left points at the early slip of the smaller models.
+HSET = [(1, "1 skill", "alone", 0), (20, "20 skills", "pack20", 2.9), (220, "220 skills", "crowd200", 1.6), (1020, "1,020 skills", "crowd1000", 1.0)]
+HMOD = [("fable", "Fable 5.2", "var(--s-fable)", False), ("sonnet", "Sonnet", "var(--s-sonnet)", False), ("haiku", "Haiku", "var(--s-haiku)", False),
+        ("gpt_sol", "GPT-6 Sol", "var(--s-gpt)", False), ("gpt", "GPT-6 Astra", "var(--s-gpt)", True)]
+_hv = lambda m, s: round(100 * F(e1h[(m, s)]["rate"]))
+HS = 84
+HXC = [150, 390, 630, 870]                                  # column centres, shared by the chart and the closets under it
+CT, CB = 192, 440                                           # chart: y of 100% and of 0%
+CY = lambda v: CB - (CB - CT) * v / 100
 hero = []
-for k, (n, lab, s, r, col) in enumerate([(1, "1 skill", "alone", 0, "var(--band-hi)"), (20, "20 skills", "pack20", 6.5, "currentColor"),
-                                         (220, "220 skills", "crowd200", 3.6, "currentColor"), (1020, "1,020 skills", "crowd1000", 2.2, "var(--band-lo)")]):
-    x = HX0 + k * (HS + HG); cx = x + HS / 2
-    hero.append(f'<rect x="{x}" y="{HY0}" width="{HS}" height="{HS}" rx="10" fill="var(--surface)" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>')
-    if n == 1: tx, ty = cx, HY0 + HS / 2
+bx0, bx1 = HXC[2] - 60, HXC[3] + 90                         # the band: the listing is already trimmed at ~220 skills, and cut hard at 1,020
+hero.append(f'<defs><linearGradient id="heroCut" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--band-lo);stop-opacity:.03"/>'
+            f'<stop offset="1" style="stop-color:var(--band-lo);stop-opacity:.16"/></linearGradient>'
+            f'<linearGradient id="heroOk" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--band-hi);stop-opacity:.15"/>'
+            f'<stop offset="1" style="stop-color:var(--band-hi);stop-opacity:.02"/></linearGradient></defs>'
+            f'<rect x="{bx0}" y="110" width="{bx1 - bx0}" height="{CB - 110}" fill="url(#heroCut)"/>'
+            f'<text x="{(bx0 + bx1) / 2:.0f}" y="136" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor" fill-opacity=".72">The harness cuts the skills,</text>'
+            f'<text x="{(bx0 + bx1) / 2:.0f}" y="157" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor" fill-opacity=".72">and strong models drop too</text>'
+            f'<rect x="{HXC[0] - 52}" y="110" width="104" height="{CB - 110}" fill="var(--band-hi)" fill-opacity=".1"/>'
+            f'<text x="{HXC[0]}" y="136" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor" fill-opacity=".72">Alone,</text>'
+            f'<text x="{HXC[0]}" y="157" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor" fill-opacity=".72">mostly fine</text>')
+for v in (0, 50, 100):
+    hero.append(f'<line x1="{HXC[0] - 50}" y1="{CY(v):.1f}" x2="{bx1}" y2="{CY(v):.1f}" stroke="currentColor" stroke-opacity="{.4 if v == 0 else .13}"/>'
+                f'<text x="{HXC[0] - 58}" y="{CY(v) + 6:.1f}" text-anchor="end" font-size="17" fill="currentColor" fill-opacity=".65">{v}%</text>')
+for k, (n, lab, s, r) in enumerate(HSET):                  # the closets, as x-axis ticks
+    cx = HXC[k]; x = cx - HS / 2; y0 = CB + 16
+    hero.append(f'<line x1="{cx}" y1="{CB}" x2="{cx}" y2="{y0}" stroke="currentColor" stroke-opacity=".4"/>'
+                f'<rect x="{x:.1f}" y="{y0}" width="{HS}" height="{HS}" rx="8" fill="var(--surface)" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>')
+    if n == 1: tx, ty = cx, y0 + HS / 2
     else:
-        dl, (tx, ty) = hero_dots(x + 12, HY0 + 12, HS - 24, n, r)
-        hero.append(f'<g fill="currentColor" fill-opacity=".30">{"".join(dl)}</g>')
-    hero.append(f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="17" fill="var(--accent)" fill-opacity=".22"/>'
-                f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="9" fill="var(--accent)" stroke="var(--surface)" stroke-width="3"/>')
-    hero.append(f'<text x="{cx}" y="{HY0 + HS + 44}" text-anchor="middle" font-size="25" font-weight="600" fill="currentColor">{lab}</text>'
-                f'<text x="{cx}" y="{HY0 + HS + 96}" text-anchor="middle" font-size="46" font-weight="700" fill="{col}">{_rng(s)}</text>'
-                f'<text x="{cx}" y="{HY0 + HS + 134}" text-anchor="middle" font-size="22" fill="currentColor" fill-opacity=".8">strongest model: <tspan font-weight="700" fill-opacity="1">{_fab(s)}</tspan></text>')
-out["fig_hero"] = (f'<svg viewBox="0 0 1200 550" role="img" aria-label="Headline image. One skill, shown as a highlighted dot, installed alone and then among 20, 220 and 1,020 skills. '
-                   f'How often the agent picked it: {_rng("alone")}, {_rng("pack20")}, {_rng("crowd200")} and {_rng("crowd1000")} of requests across Haiku and Sonnet in Claude Code and GPT-6 Astra and GPT-6 Sol in Codex. '
-                   f'The strongest model, Claude Fable 5.2: {_fab("alone")}, {_fab("pack20")}, {_fab("crowd200")} and {_fab("crowd1000")}.">'
-                   f'<g {FONT}><text x="{HX0}" y="56" font-size="30" font-weight="600" fill="currentColor">How often the agent picks the skill <tspan fill="var(--accent)">●</tspan> a request was written for</text>'
+        dl, (tx, ty) = hero_dots(x + 7, y0 + 7, HS - 14, n, r)
+        hero.append(f'<g fill="currentColor" fill-opacity=".32">{"".join(dl)}</g>')
+    hero.append(f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="9" fill="var(--accent)" fill-opacity=".22"/>'
+                f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>')
+    hero.append(f'<text x="{cx}" y="{y0 + HS + 28}" text-anchor="middle" font-size="21" font-weight="600" fill="currentColor">{lab}</text>')
+hero.append(f'<text x="{HXC[1]}" y="136" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor" fill-opacity=".72">Smaller models slip</text>'
+            f'<text x="{HXC[1]}" y="157" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor" fill-opacity=".72">with just 20 skills</text>')
+ends = []
+for m, name, col, dash in HMOD:
+    pts = [(HXC[k], CY(_hv(m, s)), _hv(m, s), lab) for k, (_, lab, s, _) in enumerate(HSET)]
+    da = ' stroke-dasharray="7 5"' if dash else ""
+    hero.append(f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y, _, _ in pts)}" fill="none" stroke="{col}" stroke-width="3"{da}/>')
+    for x, y, v, lab in pts:
+        hero.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5.5" fill="{"var(--surface)" if dash else col}" stroke="{col}" stroke-width="2.5"><title>{name}, {lab}: {v}%</title></circle>')
+    ends.append([pts[-1][1], name, pts[-1][2], col, pts[-1][1]])
+ends.sort(key=lambda e: e[0])
+for i in range(1, len(ends)):
+    if ends[i][0] - ends[i - 1][0] < 23: ends[i][0] = ends[i - 1][0] + 23
+if ends[-1][0] > CB - 10:                                   # keep the lowest label above the axis: push the bottom cluster up
+    ends[-1][0] = CB - 10
+    for i in range(len(ends) - 2, -1, -1):
+        if ends[i + 1][0] - ends[i][0] < 23: ends[i][0] = ends[i + 1][0] - 23
+for y, name, v, col, py in ends:
+    hero.append(f'<line x1="{HXC[3] + 9}" y1="{py:.1f}" x2="{bx1 + 8}" y2="{y:.1f}" stroke="{col}" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="2 3"/>')
+    hero.append(f'<text x="{bx1 + 14}" y="{y + 7:.1f}" font-size="20" fill="currentColor"><tspan font-weight="700">{v}%</tspan> {name}</text>')
+_ser = lambda m: ", ".join(f"{_hv(m, s)}%" for _, _, s, _ in HSET)
+out["fig_hero"] = (f'<svg viewBox="0 0 1200 600" role="img" aria-label="Headline image. A line chart of how often the agent picked the skill a request was written for, with that skill installed alone and then among 20, 220 and 1,020 skills: '
+                   f'Claude Fable 5.2 {_ser("fable")}; Sonnet {_ser("sonnet")}; Haiku {_ser("haiku")} (Claude Code); GPT-6 Sol {_ser("gpt_sol")}; GPT-6 Astra {_ser("gpt")} (Codex). '
+                   f'The smaller models slip with just 20 skills; alone, the skill is picked most of the time; from about 220 skills the harness starts cutting the skill listing, and the strong models drop too.">'
+                   f'<g {FONT}><text x="561" y="47" text-anchor="end" font-size="32" font-weight="600" fill="currentColor">How often the agent picks the skill</text>'
+                   f'<circle cx="582" cy="36" r="14" fill="var(--accent)" fill-opacity=".22"/><circle cx="582" cy="36" r="7.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2.5"/>'
+                   f'<text x="603" y="47" font-size="32" font-weight="600" fill="currentColor">a request was written for</text>'
+                   f'<text x="50" y="76" font-size="16" fill="currentColor" fill-opacity=".6">120 requests per point. Claude models in Claude Code, GPT models in Codex.</text>'
                    f'{"".join(hero)}'
-                   f'<text x="{HX0}" y="{HY0 + HS + 180}" font-size="21" fill="currentColor" fill-opacity=".65">Big numbers: range across four models. Strongest model: Claude Fable 5.2. 120 requests each.</text>'
                    f'</g></svg>')
 
 # --- Fig: how selection works (skills vs MCP tools)

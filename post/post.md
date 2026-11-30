@@ -2,7 +2,7 @@
      they are carried over into post/build_post.py, which builds the page. Numbers, tables and charts come from
      the data, so if you think one is wrong, say so in the PR rather than changing the number. -->
 
-![Headline image. One skill, shown as a highlighted dot, installed alone and then among 20, 220 and 1,020 skills. How often the agent picked it: 78–100%, 48–100%, 25–83% and 10–34% of requests across Haiku and Sonnet in Claude Code and GPT-6 Astra and GPT-6 Sol in Codex. The strongest model, Claude Fable 5.2: 99%, 99%, 98% and 72%.](images/fig_hero.png)
+![Headline image. A line chart of how often the agent picked the skill a request was written for, with that skill installed alone and then among 20, 220 and 1,020 skills: Claude Fable 5.2 99%, 99%, 98%, 72%; Sonnet 94%, 76%, 56%, 34%; Haiku 78%, 48%, 25%, 16% (Claude Code); GPT-6 Sol 100%, 100%, 82%, 12%; GPT-6 Astra 100%, 99%, 83%, 10% (Codex). The smaller models slip with just 20 skills; alone, the skill is picked most of the time; from about 220 skills the harness starts cutting the skill listing, and the strong models drop too.](images/fig_hero.png)
 
 AI Agents · Claude Code · Codex · Agent Skills · MCP
 
