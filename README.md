@@ -190,7 +190,7 @@ Run records use the setup names from the time the runs were made: `mixed_typical
 
 ## Check your own agent
 
-A skill that runs this check on your own setup is coming soon. Until then, the manual version: go to a real project folder and send a few requests the way you would really ask.
+A skill that runs this check on your own setup: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill) ([demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/)). The manual version: go to a real project folder and send a few requests the way you would really ask.
 
 ```bash
 # Claude Code: prints the skill or MCP tool it selected

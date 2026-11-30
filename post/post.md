@@ -14,7 +14,7 @@ Galina Alperovich · November 2026
 
 The experiment, data, and analysis: [github.com/galinaalperovich/closet-full-of-skills](https://github.com/galinaalperovich/closet-full-of-skills). Every request, every result record, and every script, so you can reproduce all the numbers (for free).
 
-A skill to check your own agent: *coming soon*
+A skill to check your own agent: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill) (see [a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/))
 
 ## Summary
 
@@ -309,9 +309,9 @@ When the listing is cut, the name is often all the model gets ([Result 2](#resul
 
 ## Check your own agent
 
-I am packaging this check as a skill you can run on your own setup (coming soon on [GitHub](https://github.com/galinaalperovich/closet-full-of-skills)). Yes, a skill that checks whether your skills get picked. Let’s hope your harness picks it!
+I packaged this check as a skill you can run on your own setup: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill). It runs your agent on real requests, first with only the right skill installed and then with your whole collection, and shows which skills it stops picking ([here is a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/)). Yes, a skill that checks whether your skills get picked. Let’s hope your harness picks it!
 
-Until then, the [README](https://github.com/galinaalperovich/closet-full-of-skills#check-your-own-agent) has a manual version in two commands.
+If you prefer to do it by hand, the [README](https://github.com/galinaalperovich/closet-full-of-skills#check-your-own-agent) has a manual version in two commands.
 
 ## Limitations of the experiment
 

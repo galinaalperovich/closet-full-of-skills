@@ -57,7 +57,7 @@ L = {
  "price": "https://developers.openai.com/api/docs/models/gpt-6-astra.md", "price_sol": "https://developers.openai.com/api/docs/models/gpt-6-sol.md",
  "vaswani": "https://arxiv.org/abs/1706.03762", "lost": "https://arxiv.org/abs/2307.03172", "ruler": "https://arxiv.org/abs/2404.06654",
  "nolima": "https://arxiv.org/abs/2502.05167", "rot": "https://research.trychroma.com/context-rot", "ssmax": "https://arxiv.org/abs/2501.19399",
- "ctxeng": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "repo": "https://github.com/galinaalperovich/closet-full-of-skills", "r_meth": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/METHODOLOGY.md", "r_listing": "https://github.com/galinaalperovich/closet-full-of-skills/tree/main/listing",
+ "ctxeng": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "repo": "https://github.com/galinaalperovich/closet-full-of-skills", "fitroom": "https://github.com/galinaalperovich/fitting-room-skill", "fitdemo": "https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/", "r_meth": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/METHODOLOGY.md", "r_listing": "https://github.com/galinaalperovich/closet-full-of-skills/tree/main/listing",
  "r_follow": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/FOLLOWUP_PROTOCOL.md", "r_prompts": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/skills/prompts.json", "r_judge": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/analysis/alt_judge_prompt.md",
  "r_cost": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/analysis/derived/cost_by_batch.csv", "contextbolt": "https://contextbolt.com/blog/too-many-mcp-servers/", "uber": "https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/", "skills_mcp": "https://claude.com/resources/articles/skills-over-mcp-tasks-and-more", "davila7": "https://github.com/davila7/claude-code-templates",
  "i81081": "https://github.com/anthropics/claude-code/issues/81081", "i56710": "https://github.com/anthropics/claude-code/issues/56710", "i64606": "https://github.com/anthropics/claude-code/issues/64606",
@@ -296,7 +296,7 @@ body = f"""
 
 <div class="repobox">
 <div><span class="lbl">The experiment, data, and analysis:</span> {A(L["repo"], "github.com/galinaalperovich/closet-full-of-skills")}. Every request, every result record, and every script, so you can reproduce all the numbers (for free).</div>
-<div><span class="lbl">A skill to check your own agent:</span> <span class="soon"><em>coming soon</em></span></div>
+<div><span class="lbl">A skill to check your own agent:</span> {A(L["fitroom"], "Fitting Room")} (see {A(L["fitdemo"], "a demo report")})</div>
 </div>
 
 <h2>Summary</h2>
@@ -489,8 +489,8 @@ body = f"""
 </ul>
 
 <h2>Check your own agent</h2>
-<p>I am packaging this check as a skill you can run on your own setup (<span class="soon">coming soon</span> on {A(L["repo"], "GitHub")}). Yes, a skill that checks whether your skills get picked. Let’s hope your harness picks it!</p>
-<p>Until then, the {A(L["repo"] + "#check-your-own-agent", "README")} has a manual version in two commands.</p>
+<p>I packaged this check as a skill you can run on your own setup: {A(L["fitroom"], "Fitting Room")}. It runs your agent on real requests, first with only the right skill installed and then with your whole collection, and shows which skills it stops picking ({A(L["fitdemo"], "here is a demo report")}). Yes, a skill that checks whether your skills get picked. Let’s hope your harness picks it!</p>
+<p>If you prefer to do it by hand, the {A(L["repo"] + "#check-your-own-agent", "README")} has a manual version in two commands.</p>
 
 <h2>Limitations of the experiment</h2>
 <p>This is one person’s experiment, not a benchmark. Here is what it cannot show:</p>
