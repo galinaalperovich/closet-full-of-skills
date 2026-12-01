@@ -175,12 +175,12 @@ This example made it clear what's going on. Take `seo-audit` and its six request
 
 In Claude Code the skill became a bare name among 16 other names with “seo” in them, and in Codex it was never offered.
 
-### Codex: first shorter, then gone
+### Codex: first shorter list, then gone
 
 - **At ~220 skills,** Codex keeps every skill but cuts each description to about 30 characters. GPT-6 Astra still picked the right skill in 83% of requests: a name and five words were nearly enough.
 - **At 1,020 skills,** it listed only 321 entries, alphabetically up to “developer-listening”, with no descriptions. Of the 20 targets, only `animate`, `caveman` and `copywriting` made it in.
 
-Those three account for 11 of GPT-6 Astra’s 12 hits at 1,020 skills and 11 of GPT-6 Sol’s 14. So **the Codex cliff is the alphabet**, not a model choosing badly. I did not believe it until I read the list myself. If your skill is called `zebra-something`, I have bad news for you! (Some naming advice is in [Trick #4](#trick-naming).)
+Those three account for 11 of GPT-6 Astra’s 12 hits at 1,020 skills and 11 of GPT-6 Sol’s 14. So **the Codex cliff is the alphabet**, not a model choosing badly. Well, if your skill is called `zebra-something`, I have bad news for you!
 
 ### Claude Code: every name, few descriptions
 
@@ -190,8 +190,6 @@ Claude Code never drops a skill, but it drops descriptions. The listing stops gr
 
 - **A clean record, 1,020 skills:** none of the 20 targets had a description.
 - **A record seeded with uses of `seo-audit` and `pdf`:** exactly those two got theirs back.
-
-A twist, and this one is on me: my own runs fed that record, so I cannot say which targets had a description in each run. **A new skill in a big collection starts life as a bare name.**
 
 ### Can you just raise the cap?
 
