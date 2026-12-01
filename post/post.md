@@ -207,7 +207,7 @@ Yes, both harnesses have a setting, so I ran the 1,020-skill setup again with th
 | Designated skill picked at 1,020 skills, default → raised | Haiku 16% → **8%**<br>Sonnet 34% → **44%**<br>Fable 72% → **82%** | GPT-6 Sol 12% → **41%** |
 
 - **In Claude Code, the full listing gave back about 10 points.** Not what I hoped for. Sonnet went from 34% to 44% and Fable from 72% to 82%, still far from their 94% and 99% with the skill alone. Haiku got worse. So the cut explains part of the loss, and **a thousand full descriptions are their own kind of haystack**.
-- **It is not free** ([Appendix D](#appendix-d)). The descriptions travel with every request: at list prices a Sonnet run went from $0.09 to $0.31 and a Fable run from $0.30 to $1.20.
+- **It is not free as you might guess** ([Appendix D](#appendix-d)). The descriptions travel with every request: so prices for a Sonnet went from $0.09 to $0.31 and for a Fable went 4x from $0.30 to $1.20.
 - **In Codex, the maximum only moves the cliff.** The list runs about twice as far into the alphabet, to “maxia”, so 9 targets are offered instead of 3. GPT-6 Sol picked the right skill in 36 of 54 requests for those nine, and in 13 of 66 for the other eleven.
 
 One run per request, so read these as directions, not precise sizes.
@@ -218,7 +218,7 @@ One run per request, so read these as directions, not precise sizes.
 - **A new skill starts at the back of the queue.** In Claude Code, used skills keep their descriptions. Calling a new one by name is the obvious way in ([Trick #5](#trick-search)).
 - **In Codex, past about 320 skills, the end of the alphabet does not exist** (about 620 at the maximum budget). Beyond that, the only fix I know is fewer skills ([Trick #3](#trick-enable-less)).
 
-Which of the 20 skills survived, and why, is in [Appendix E](#appendix-e).
+Which of the 20 skills survived is in [Appendix E](#appendix-e).
 
 ## Result 3: MCP tools hold up better
 
