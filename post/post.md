@@ -163,7 +163,7 @@ At this point, I had a curve and no explanation. Was the listing cut, or did the
 
 ### One skill, three listings
 
-This is the example that made it click for me. Take `seo-audit` and its six requests, such as “Audit the SEO of my site.”
+This example made it clear what's going on. Take `seo-audit` and its six requests, such as “Audit the SEO of my site.”
 
 *Table 4. The same skill, the same requests. Only the listing changed.*
 
