@@ -66,7 +66,7 @@ e1h = {(r["model"], r["setup"]): r for r in rd("e1_rates.csv")}
 # A line chart whose x-axis ticks are the closets: the same skill alone, then among 20, 220 and 1,020 others. One line per
 # model, labelled at its end. A shaded band marks the step where the harness starts cutting the listing, and a note on
 # the left points at the early slip of the smaller models.
-HSET = [(1, "1 skill", "alone", 0), (20, "20 skills", "pack20", 2.9), (220, "220 skills", "crowd200", 1.6), (1020, "1,020 skills", "crowd1000", 1.0)]
+HSET = [(1, "1 skill", "alone", 0), (20, "20 skills", "pack20", 2.9), (220, "~200 skills", "crowd200", 1.6), (1020, "~1,000 skills", "crowd1000", 1.0)]
 HMOD = [("fable", "Fable 5.2", "var(--s-fable)", False), ("sonnet", "Sonnet", "var(--s-sonnet)", False), ("haiku", "Haiku", "var(--s-haiku)", False),
         ("gpt_sol", "GPT-6 Sol", "var(--s-gpt)", False), ("gpt", "GPT-6 Astra", "var(--s-gpt)", True)]
 _hv = lambda m, s: round(100 * F(e1h[(m, s)]["rate"]))
