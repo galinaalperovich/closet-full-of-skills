@@ -10,9 +10,9 @@ December 1, 2026
 
 *I installed up to 1,000 skills and ~800 MCP tools in Claude Code and Codex, and measured how often the agent still picked the one each request was written for.*
 
-The experiment, data, and analysis: [GitHub repo](https://github.com/galinaalperovich/closet-full-of-skills). Every request, every result record, and every script, so you can reproduce all the numbers (for free).
+The experiment data: [GitHub repo](https://github.com/galinaalperovich/closet-full-of-skills) with all requests, result records, and scripts to reproduce the experiment.
 
-A skill to check your own agent: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill) (see [a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/))
+A skill inspired by this analysis: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill) skill to check your Claude Code, Codex, or custom agent (see [a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/))
 
 ## Summary
 
