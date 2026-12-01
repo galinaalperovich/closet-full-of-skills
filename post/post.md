@@ -307,15 +307,13 @@ When the listing is cut, the name is often all the model gets ([Result 2](#resul
 
 I packaged this check as a skill you can run on your own setup: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill). It runs your agent on real requests, first with only the right skill installed and then with your whole collection, and shows which skills it stops picking ([here is a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/)). Yes, a skill that checks whether your skills get picked. Let’s hope your harness picks it!
 
-If you prefer to do it by hand, the [README](https://github.com/galinaalperovich/closet-full-of-skills#check-your-own-agent) has a manual version in two commands.
-
 ## Limitations of the experiment
 
-This is one person’s experiment, not a benchmark. Here is what it cannot show:
+This is obviously not a benchmark but a small weekend experiment. Here is what it cannot show:
 
 - **Selection, not quality.** A run without the skill can still produce a fine answer.
 - **Selected means the agent tried to load it.** I counted the first call that loads the skill: Claude Code’s `Skill` call, or a Codex command naming the skill’s `SKILL.md`. I did not check that the skill actually loaded.
-- **Listing captured afterwards**, so the exact listing of each run is unknown.
+- **Listing captured afterward**, so the exact listing of each run is unknown.
 - **Few samples.** One random draw of extra skills and six LLM-written requests per target. The confidence intervals cover the choice of requests, not the draw of extra skills or the request wording.
 - **Configurations, not models.** Models can be compared inside one harness, not across the two.
 - **The tool runs are a second attempt.** My first test server ended a run after its first call, and my first Codex setup blocked the calls. I repeated all tool runs with both fixed.
@@ -323,17 +321,9 @@ This is one person’s experiment, not a benchmark. Here is what it cannot show:
 
 The [full methodology](https://github.com/galinaalperovich/closet-full-of-skills/blob/main/METHODOLOGY.md), all data, and all scripts are in [the GitHub repo](https://github.com/galinaalperovich/closet-full-of-skills).
 
-## What’s next
-
-1. **Validation.** Real files in the folders, 10 turns instead of 3, and a fixed usage record so every run sees the same listing.
-2. **Search for skills.** Does a `ToolSearch`-style step help skills the way it seems to help tools?
-3. **More catalogs and controls.** Other draws of extra skills, other harnesses (Cursor, Gemini CLI), and the quality of the final answer.
-
-The full plan is in [the follow-up protocol](https://github.com/galinaalperovich/closet-full-of-skills/blob/main/FOLLOWUP_PROTOCOL.md). [The repo](https://github.com/galinaalperovich/closet-full-of-skills) is open, and reruns on newer versions, other models or other harnesses are very welcome.
-
 ## Conclusion
 
-I started with a simple question: what happens if I install a thousand skills and tools, will it get more capable? And found the gap between installing a capability and having it reliably picked when a request needs it.
+I started with a simple question: what happens if I install a thousand skills and tools, will it get more capable? And found this surprising gap.
 
 After this post, I still install skills. I just stopped assuming they are used...
 
