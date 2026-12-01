@@ -114,7 +114,7 @@ figure svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 
 <div class="repobox">
 <div><span class="lbl">The experiment data:</span> <a href="https://github.com/galinaalperovich/closet-full-of-skills">GitHub repo</a> with all requests, result records, and scripts to reproduce the experiment.</div>
-<div><span class="lbl">A skill inspired by this analysis:</span> <a href="https://github.com/galinaalperovich/fitting-room-skill">Fitting Room</a> skill to check your Claude Code, Codex, or custom agent (see <a href="https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/">a demo report</a>)</div>
+<div><span class="lbl">A skill inspired by this analysis:</span> <a href="https://github.com/galinaalperovich/fitting-room-skill">Fitting Room</a>. It checks your Claude Code, Codex, or custom agent (see <a href="https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/">a demo report</a>)</div>
 </div>
 
 <h2 id="summary">Summary</h2>
@@ -318,7 +318,7 @@ figure svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 </tbody></table></div>
 <ul>
 <li><b>In Claude Code, the full listing gave back about 10 points.</b> Not what I hoped for. Sonnet went from 34% to 44% and Fable from 72% to 82%, still far from their 94% and 99% with the skill alone. Haiku got worse. So the cut explains part of the loss, and <b>a thousand full descriptions are their own kind of haystack</b>.</li>
-<li><b>It is not free as you might guess</b> (<a href="#appendix-d">Appendix D</a>). The descriptions travel with every request: so prices for a Sonnet went from $0.09 to $0.31 and for a Fable went 4x from $0.30 to $1.20.</li>
+<li><b>As you might guess, it is not free</b> (<a href="#appendix-d">Appendix D</a>). The descriptions travel with every request: at list prices, a Sonnet run went from $0.09 to $0.31, and a Fable run 4x, from $0.30 to $1.20.</li>
 <li><b>In Codex, the maximum only moves the cliff.</b> The list runs about twice as far into the alphabet, to “maxia”, so 9 targets are offered instead of 3. GPT-6 Sol picked the right skill in 36 of 54 requests for those nine, and in 13 of 66 for the other eleven.</li>
 </ul>
 <p>One run per request, so read these as directions, not precise sizes.</p>
@@ -407,7 +407,7 @@ figure svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 <p>The <a href="https://github.com/galinaalperovich/closet-full-of-skills/blob/main/METHODOLOGY.md">full methodology</a>, all data, and all scripts are in <a href="https://github.com/galinaalperovich/closet-full-of-skills">the GitHub repo</a>.</p>
 
 <h2 id="conclusion">Conclusion</h2>
-<p>I started with a simple question: what happens if I install a thousand skills and tools, will it get more capable? And found this surprising gap.</p>
+<p>I started with a simple question: what happens if I install a thousand skills and tools, will it get more capable? And found a surprising gap between installing a skill and having it picked.</p>
 <p>After this post, I still install skills. I just stopped assuming they are used...</p>
 <p>Thanks for reading! Congrats if you made it to the end. If you run the check on your own setup, tell me what you got. And if you spot a mistake, please share in comments!</p>
 

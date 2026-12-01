@@ -12,7 +12,7 @@ December 1, 2026
 
 The experiment data: [GitHub repo](https://github.com/galinaalperovich/closet-full-of-skills) with all requests, result records, and scripts to reproduce the experiment.
 
-A skill inspired by this analysis: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill) skill to check your Claude Code, Codex, or custom agent (see [a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/))
+A skill inspired by this analysis: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill). It checks your Claude Code, Codex, or custom agent (see [a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/))
 
 ## Summary
 
@@ -207,7 +207,7 @@ Yes, both harnesses have a setting, so I ran the 1,020-skill setup again with th
 | Designated skill picked at 1,020 skills, default → raised | Haiku 16% → **8%**<br>Sonnet 34% → **44%**<br>Fable 72% → **82%** | GPT-6 Sol 12% → **41%** |
 
 - **In Claude Code, the full listing gave back about 10 points.** Not what I hoped for. Sonnet went from 34% to 44% and Fable from 72% to 82%, still far from their 94% and 99% with the skill alone. Haiku got worse. So the cut explains part of the loss, and **a thousand full descriptions are their own kind of haystack**.
-- **It is not free as you might guess** ([Appendix D](#appendix-d)). The descriptions travel with every request: so prices for a Sonnet went from $0.09 to $0.31 and for a Fable went 4x from $0.30 to $1.20.
+- **As you might guess, it is not free** ([Appendix D](#appendix-d)). The descriptions travel with every request: at list prices, a Sonnet run went from $0.09 to $0.31, and a Fable run 4x, from $0.30 to $1.20.
 - **In Codex, the maximum only moves the cliff.** The list runs about twice as far into the alphabet, to “maxia”, so 9 targets are offered instead of 3. GPT-6 Sol picked the right skill in 36 of 54 requests for those nine, and in 13 of 66 for the other eleven.
 
 One run per request, so read these as directions, not precise sizes.
@@ -323,7 +323,7 @@ The [full methodology](https://github.com/galinaalperovich/closet-full-of-skills
 
 ## Conclusion
 
-I started with a simple question: what happens if I install a thousand skills and tools, will it get more capable? And found this surprising gap.
+I started with a simple question: what happens if I install a thousand skills and tools, will it get more capable? And found a surprising gap between installing a skill and having it picked.
 
 After this post, I still install skills. I just stopped assuming they are used...
 

@@ -296,7 +296,7 @@ body = f"""
 
 <div class="repobox">
 <div><span class="lbl">The experiment data:</span> {A(L["repo"], "GitHub repo")} with all requests, result records, and scripts to reproduce the experiment.</div>
-<div><span class="lbl">A skill inspired by this analysis:</span> {A(L["fitroom"], "Fitting Room")} skill to check your Claude Code, Codex, or custom agent (see {A(L["fitdemo"], "a demo report")})</div>
+<div><span class="lbl">A skill inspired by this analysis:</span> {A(L["fitroom"], "Fitting Room")}. It checks your Claude Code, Codex, or custom agent (see {A(L["fitdemo"], "a demo report")})</div>
 </div>
 
 <h2>Summary</h2>
@@ -422,7 +422,7 @@ body = f"""
 {tab_("The listing budget, the setting that raises it, and what raising it did at 1,020 skills (120 requests per model, listings captured with no model called).", T_BUDGET)}
 <ul>
 <li><b>In Claude Code, the full listing gave back about 10 points.</b> Not what I hoped for. Sonnet went from {E1R("sonnet", "crowd1000")}% to {FBR("sonnet")} and Fable from {E1R("fable", "crowd1000")}% to {FBR("fable")}, still far from their {E1R("sonnet", "alone")}% and {E1R("fable", "alone")}% with the skill alone. Haiku got worse. So the cut explains part of the loss, and <b>a thousand full descriptions are their own kind of haystack</b>.</li>
-<li><b>It is not free as you might guess</b> (<a href="#appendix-d">Appendix D</a>). The descriptions travel with every request: so prices for a Sonnet went from ${FB_COST["sonnet"][0]:.2f} to ${FB_COST["sonnet"][1]:.2f} and for a Fable went 4x from ${FB_COST["fable"][0]:.2f} to ${FB_COST["fable"][1]:.2f}.</li>
+<li><b>As you might guess, it is not free</b> (<a href="#appendix-d">Appendix D</a>). The descriptions travel with every request: at list prices, a Sonnet run went from ${FB_COST["sonnet"][0]:.2f} to ${FB_COST["sonnet"][1]:.2f}, and a Fable run 4x, from ${FB_COST["fable"][0]:.2f} to ${FB_COST["fable"][1]:.2f}.</li>
 <li><b>In Codex, the maximum only moves the cliff.</b> The list runs about twice as far into the alphabet, to “{FB_CX_LAST}”, so 9 targets are offered instead of {CX1K["targets_listed"]}. GPT-6 Sol picked the right skill in {FB_SOL_LISTED} requests for those nine, and in {FB_SOL_UNLISTED} for the other eleven.</li>
 </ul>
 <p>One run per request, so read these as directions, not precise sizes.</p>
@@ -504,7 +504,7 @@ body = f"""
 <p>The {A(L["r_meth"], "full methodology")}, all data, and all scripts are in {A(L["repo"], "the GitHub repo")}.</p>
 
 <h2>Conclusion</h2>
-<p>I started with a simple question: what happens if I install a thousand skills and tools, will it get more capable? And found this surprising gap.</p>
+<p>I started with a simple question: what happens if I install a thousand skills and tools, will it get more capable? And found a surprising gap between installing a skill and having it picked.</p>
 <p>After this post, I still install skills. I just stopped assuming they are used...</p>
 <p>Thanks for reading! Congrats if you made it to the end. If you run the check on your own setup, tell me what you got. And if you spot a mistake, please share in comments!</p>
 
