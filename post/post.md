@@ -193,7 +193,7 @@ Claude Code never drops a skill, but it drops descriptions. The listing stops gr
 
 ### Can you just raise the cap?
 
-Yes, both harnesses have a setting, and I nearly missed it. I thought it might fix everything, so I ran the 1,020-skill setup again with the budget at its limit:
+Yes, both harnesses have a setting, and I nearly missed it. I ran the 1,020-skill setup again with the budget at its limit:
 
 *Table 5. The listing budget, the setting that raises it, and what raising it did at 1,020 skills (120 requests per model, listings captured with no model called).*
 
