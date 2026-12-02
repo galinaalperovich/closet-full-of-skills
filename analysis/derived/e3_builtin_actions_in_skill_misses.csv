@@ -1,8 +1,6 @@
 action,runs
-builtin:Glob,300
-builtin:Grep,154
-builtin:Bash,51
-builtin:Read,38
-builtin:Write,29
-builtin:Artifact,9
-builtin:Edit,1
+builtin:Glob,327
+builtin:Grep,189
+builtin:Bash,46
+builtin:Read,33
+builtin:Write,23

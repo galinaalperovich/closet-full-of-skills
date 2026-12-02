@@ -56,7 +56,16 @@ RAW=os.environ.get("RAW_DIR") or os.path.join(H,"raw")
 # ISOLATE=1: run each Claude Code job in a fresh copy of its test folder, at a new path with the same folder name.
 # Claude Code keeps auto-memory per folder path (~/.claude/projects/<path>/memory); without this, notes saved by one run
 # are loaded by later runs in the same folder. Memory files a run writes are kept in its raw log.
+# The copies must live outside this repo: newer Claude Code versions key auto-memory by git root, so a copy inside the
+# repo shares the repo's memory folder with every other run, and also loads the repo's CLAUDE.md. ISO_BASE defaults to
+# a folder under /private/tmp, which is in no git repo and has no CLAUDE.md above it. Each run checks the memory path
+# Claude Code reports at startup, and a run whose memory folder is not its own is recorded as an error.
 ISO=os.environ.get("ISOLATE")
+# CLEAN_ENV=1: start Claude Code with only HOME, PATH, USER and TERM set (and no auto-update), as from a plain terminal.
+# Without it the run inherits the caller's environment; started from the Claude desktop app, that adds built-in skills
+# and tools (among them a live Artifact tool).
+CHILD_ENV=dict({k:os.environ[k] for k in ("HOME","PATH","USER","TERM") if k in os.environ}, DISABLE_AUTOUPDATER="1") if os.environ.get("CLEAN_ENV") else None
+ISO_BASE=os.environ.get("ISO_BASE","/private/tmp/closet_iso/envs2")
 PROJ=os.path.join(os.path.expanduser("~"),".claude","projects")
 def proj_dir(path): return os.path.join(PROJ, re.sub(r"[^A-Za-z0-9]","-",path))
 def read_memory(path):
@@ -80,7 +89,7 @@ class PR: pass
 def run_stream(cmd, cwd, is_hit, timeout=420):
     import tempfile
     ef=tempfile.TemporaryFile(mode="w+")
-    p=subprocess.Popen(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=ef,text=True,stdin=subprocess.DEVNULL)
+    p=subprocess.Popen(cmd,cwd=cwd,env=CHILD_ENV,stdout=subprocess.PIPE,stderr=ef,text=True,stdin=subprocess.DEVNULL)
     pr=PR(); pr.stopped=False; lines=[]; timed=[False]
     def kill(): timed[0]=True; p.kill()
     t=threading.Timer(timeout,kill); t.start()
@@ -103,8 +112,8 @@ def one(j):
     cwd=os.path.join(ENV,j["env"]); cfg=json.load(open(os.path.join(cwd,"_mcp.json")))["mcpServers"]
     iso=None
     if ISO and harness=="claude":
-        iso=os.path.join(ENV+"_iso",uuid.uuid4().hex[:12]); dst=os.path.join(iso,os.path.basename(cwd))
-        shutil.copytree(cwd,dst,symlinks=True); cwd=dst
+        iso=os.path.join(ISO_BASE,uuid.uuid4().hex[:12]); dst=os.path.join(iso,os.path.basename(cwd))
+        shutil.copytree(cwd,dst,symlinks=True,ignore=shutil.ignore_patterns(".DS_Store")); cwd=dst   # .DS_Store: macOS may drop these into the folders
     rec=dict(j, harness=harness, model=model)
     used=[]; ts=False
     try:
@@ -131,12 +140,18 @@ def one(j):
                 try: e=json.loads(l)
                 except Exception: continue
                 if e.get("type")=="system" and e.get("subtype")=="init":
+                    if iso:
+                        mp=(e.get("memory_paths") or {}).get("auto") or ""
+                        rec["memory_own"]=mp.rstrip("/").startswith(proj_dir(cwd)) and "closet-full-of-skills" not in mp
+                    rec["cc_version"]=e.get("claude_code_version"); rec["model_id"]=e.get("model")
+                    if CHILD_ENV is not None: rec["clean_env"]=True
                     rec["n_tools"]=len(e.get("tools",[])); rec["n_skills"]=len(e.get("skills",[])); rec["mcp_failed"]=[m["name"] for m in e.get("mcp_servers",[]) if m.get("status")!="connected"]
                 if e.get("type")=="assistant":
                     for b in e.get("message",{}).get("content",[]):
                         if b.get("type")!="tool_use": continue
                         n=b.get("name","")
                         if n=="Skill": used.append("skill:"+str((b.get("input") or {}).get("skill","")).split(":")[-1])
+                        elif n=="Read" and j["kind"]=="skill" and f'skills/{j["target"]}/SKILL.md' in str((b.get("input") or {}).get("file_path","")): rec["read_target"]=True; used.append("builtin:"+n)
                         elif n.startswith("mcp__"):
                             _,s,t=n.split("__",2); used.append("mcp:"+f"{s}.{t}")
                         elif n=="ToolSearch": ts=True
@@ -146,6 +161,7 @@ def one(j):
                     rec["in_tok"]=(u.get("input_tokens") or 0)+(u.get("cache_creation_input_tokens") or 0)+(u.get("cache_read_input_tokens") or 0)
             if "sub" not in rec and pr.stopped: rec["sub"]="stopped_on_hit"
             if "sub" not in rec: rec["error"]=(pr.stderr or pr.stdout)[-300:]
+            elif iso and not rec.get("memory_own"): rec["error"]="shared or missing memory path"
         else:
             cmd=[CODEX,"exec","--json","--ephemeral","--skip-git-repo-check","--ignore-user-config","-s","read-only","-c",f'model="{os.environ.get("CODEX_MODEL","gpt-6-astra")}"',"-c",'model_reasoning_effort="medium"',"-c",'approval_policy="never"']
             # CODEX_WEB_SEARCH=disabled: turn off Codex's built-in web search, which Claude Code does not have here.
@@ -177,7 +193,7 @@ def one(j):
         if iso:   # remove the copy and the per-path data Claude Code created for it (memory is already in the raw log)
             shutil.rmtree(iso,ignore_errors=True)
             pd=proj_dir(cwd)
-            if os.path.basename(pd).find("-envs2-iso-")>0 and os.path.dirname(pd)==PROJ: shutil.rmtree(pd,ignore_errors=True)
+            if "-closet-iso-" in os.path.basename(pd) and os.path.dirname(pd)==PROJ: shutil.rmtree(pd,ignore_errors=True)
     rec["isolated"]=bool(iso)
     rec["toolsearch"]=ts
     seen=[]; [seen.append(u) for u in used if u not in seen]

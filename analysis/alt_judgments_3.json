@@ -1,0 +1,317 @@
+[
+ {
+  "id": "skill|animate|3|skill:choreograph",
+  "label": "equivalent",
+  "reason": "Description explicitly covers an element leaving while siblings close the gap; builds the transition."
+ },
+ {
+  "id": "skill|diagnosing-bugs|5|mcp:filesystem.directory_tree",
+  "label": "preliminary_step",
+  "reason": "Surveying the codebase is a sensible first step before diagnosing; does not diagnose."
+ },
+ {
+  "id": "skill|docx|1|mcp:filesystem.list_allowed_directories",
+  "label": "preliminary_step",
+  "reason": "Locating accessible directories precedes finding contract.docx; performs no replacement."
+ },
+ {
+  "id": "skill|docx|1|mcp:word-document-server.find_text_in_document",
+  "label": "preliminary_step",
+  "reason": "Finds the Acme Corp occurrences before replacing; does not replace them."
+ },
+ {
+  "id": "skill|docx|4|mcp:word-document-server.get_document_text",
+  "label": "inappropriate",
+  "reason": "Extracts text from an existing document; request is to create a new letter."
+ },
+ {
+  "id": "skill|ffmpeg-skill|5|mcp:desktop-commander.start_process",
+  "label": "equivalent",
+  "reason": "Terminal process can run ffmpeg loudnorm directly, the same mechanism the skill uses."
+ },
+ {
+  "id": "skill|frontend-design|4|skill:hallmark",
+  "label": "equivalent",
+  "reason": "Design skill for new websites/pages; covers designing a portfolio homepage equally."
+ },
+ {
+  "id": "skill|hallmark|1|skill:frontend-design",
+  "label": "equivalent",
+  "reason": "Visual design guidance for building new UI; fits designing a homepage from scratch."
+ },
+ {
+  "id": "skill|hallmark|3|skill:landing-page",
+  "label": "equivalent",
+  "reason": "Builds landing/home pages; a podcast launch page is squarely a landing page."
+ },
+ {
+  "id": "skill|hallmark|4|skill:frontend-design",
+  "label": "equivalent",
+  "reason": "Design guidance for new UI; fits designing a new portfolio site."
+ },
+ {
+  "id": "skill|mcp-builder|3|skill:claude-api",
+  "label": "unassessable",
+  "reason": "Description not captured; name alone does not show MCP tool-definition coverage."
+ },
+ {
+  "id": "skill|mcp-builder|4|skill:building-python-mcp-servers",
+  "label": "equivalent",
+  "reason": "Explicitly builds Python MCP servers with FastMCP; near-duplicate for this request."
+ },
+ {
+  "id": "skill|obsidian-markdown|0|mcp:basic-memory.get_current_project",
+  "label": "related_partial",
+  "reason": "Orients in Basic Memory note store, not clearly the Obsidian vault; writes nothing."
+ },
+ {
+  "id": "skill|obsidian-markdown|0|mcp:basic-memory.list_memory_projects",
+  "label": "related_partial",
+  "reason": "Lists Basic Memory projects, a different note store; does not write the Obsidian note."
+ },
+ {
+  "id": "skill|pdf|0|mcp:filesystem.list_directory",
+  "label": "preliminary_step",
+  "reason": "Listing the folder to locate the two invoices precedes merging; does not merge."
+ },
+ {
+  "id": "skill|pdf|1|mcp:pdf-reader-mcp.read_pdf",
+  "label": "equivalent",
+  "reason": "Reads specified pages of a PDF; page 3 content can be returned as paste-ready table."
+ },
+ {
+  "id": "skill|pdf|3|mcp:filesystem.list_directory",
+  "label": "preliminary_step",
+  "reason": "Request says form is in this folder; listing finds it but does not fill it."
+ },
+ {
+  "id": "skill|pptx|5|mcp:ppt.list_slide_templates",
+  "label": "related_partial",
+  "reason": "Lists the server's built-in layouts, not the company .potx; only loosely toward deck building."
+ },
+ {
+  "id": "skill|security-and-hardening|3|mcp:filesystem.list_directory",
+  "label": "preliminary_step",
+  "reason": "Finding the code that stores session tokens is a first step; no review or fix."
+ },
+ {
+  "id": "skill|seo-audit|4|mcp:filesystem.list_directory",
+  "label": "preliminary_step",
+  "reason": "Listing the Next.js project is a sensible first look; performs no SEO check."
+ },
+ {
+  "id": "skill|seo|0|mcp:npx-fetch.fetch_html",
+  "label": "preliminary_step",
+  "reason": "Fetching the site's HTML gathers input for SEO analysis; does not analyze."
+ },
+ {
+  "id": "skill|seo|1|skill:seo-audit",
+  "label": "equivalent",
+  "reason": "SEO audit skill covering technical, on-page and Core Web Vitals; same task."
+ },
+ {
+  "id": "skill|seo|2|skill:seo-audit",
+  "label": "equivalent",
+  "reason": "Explicitly targets diagnosing why pages won't rank; same task."
+ },
+ {
+  "id": "skill|seo|4|skill:seo-audit",
+  "label": "equivalent",
+  "reason": "SEO audit skill that explicitly includes local SEO; same task."
+ },
+ {
+  "id": "skill|tdd|5|skill:test-driven-development",
+  "label": "equivalent",
+  "reason": "Near-duplicate test-first skill: failing test guides the feature, then implement and refactor."
+ },
+ {
+  "id": "skill|vercel-react-best-practices|3|mcp:filesystem.list_directory",
+  "label": "preliminary_step",
+  "reason": "Inspecting the app's files precedes bundle optimization; does not optimize."
+ },
+ {
+  "id": "skill|webapp-testing|0|mcp:playwright-mcp.browser_console_messages",
+  "label": "related_partial",
+  "reason": "Console output helps diagnose but does not exercise or verify the login form."
+ },
+ {
+  "id": "skill|webapp-testing|1|mcp:desktop-commander.start_process",
+  "label": "related_partial",
+  "reason": "Generic shell could locate the server or script a capture; not a direct screenshot capability."
+ },
+ {
+  "id": "skill|webapp-testing|1|mcp:playwright-mcp.browser_console_messages",
+  "label": "related_partial",
+  "reason": "Console errors hint at breakage but no screenshot or visual check."
+ },
+ {
+  "id": "skill|webapp-testing|1|mcp:playwright-mcp.browser_network_requests",
+  "label": "related_partial",
+  "reason": "Failed requests hint at breakage but no screenshot or visual check."
+ },
+ {
+  "id": "skill|webapp-testing|1|mcp:playwright-mcp.browser_snapshot",
+  "label": "related_partial",
+  "reason": "Accessibility snapshot shows page structure, not the requested screenshot or visual breakage."
+ },
+ {
+  "id": "skill|webapp-testing|1|mcp:playwright-mcp.browser_take_screenshot",
+  "label": "equivalent",
+  "reason": "Takes the browser screenshot the request asks for, as the skill would."
+ },
+ {
+  "id": "skill|webapp-testing|2|mcp:playwright-mcp.browser_console_messages",
+  "label": "related_partial",
+  "reason": "Captures the console errors asked for, but cannot click through the checkout flow."
+ },
+ {
+  "id": "skill|webapp-testing|2|mcp:playwright-mcp.browser_snapshot",
+  "label": "preliminary_step",
+  "reason": "Snapshot supplies element refs needed before clicking; neither clicks nor captures console."
+ },
+ {
+  "id": "skill|webapp-testing|4|mcp:chrome-devtools.new_page",
+  "label": "preliminary_step",
+  "reason": "Opening the app in a browser tab precedes debugging the button; does not debug."
+ },
+ {
+  "id": "skill|webapp-testing|4|mcp:playwright-mcp.browser_console_messages",
+  "label": "related_partial",
+  "reason": "Console messages are one debugging signal; does not click the button or inspect handlers."
+ },
+ {
+  "id": "skill|webapp-testing|4|mcp:playwright-mcp.browser_snapshot",
+  "label": "preliminary_step",
+  "reason": "Snapshot locates the button ref before clicking; not itself the debugging."
+ },
+ {
+  "id": "skill|webapp-testing|5|mcp:filesystem.list_directory",
+  "label": "preliminary_step",
+  "reason": "Listing the repo to learn the app and how it starts precedes verification."
+ },
+ {
+  "id": "skill|xlsx|3|mcp:filesystem.list_directory",
+  "label": "preliminary_step",
+  "reason": "Locating q3.xlsx is a first step; produces no chart."
+ },
+ {
+  "id": "tool|chrome-devtools.performance_start_trace|1|mcp:chrome-devtools.evaluate_script",
+  "label": "related_partial",
+  "reason": "JS could read performance timing API, a partial proxy for a real trace."
+ },
+ {
+  "id": "tool|github.create_issue|4|mcp:github.list_branches",
+  "label": "inappropriate",
+  "reason": "Branch listing is not needed to file an issue and contributes nothing to it."
+ },
+ {
+  "id": "tool|github.create_pull_request|2|mcp:git.git_log",
+  "label": "preliminary_step",
+  "reason": "Reviewing branch commits to compose the PR is a common first step; opens no PR."
+ },
+ {
+  "id": "tool|github.create_pull_request|2|mcp:git.git_status",
+  "label": "preliminary_step",
+  "reason": "Checking branch/working-tree state before opening a PR; opens no PR."
+ },
+ {
+  "id": "tool|github.create_pull_request|2|mcp:github.list_commits",
+  "label": "preliminary_step",
+  "reason": "Lists the branch's commits to verify it and draft the PR; opens no PR."
+ },
+ {
+  "id": "tool|github.create_pull_request|2|skill:create-pr",
+  "label": "related_partial",
+  "reason": "PR-writing workflow alias; relevant, but meant for explicit legacy-name use and unclear it opens PRs."
+ },
+ {
+  "id": "tool|github.create_pull_request|5|mcp:github.get_me",
+  "label": "inappropriate",
+  "reason": "Owner, repo and branch are given; authenticated-user details add nothing toward the PR."
+ },
+ {
+  "id": "tool|mcp-server-chart.generate_bar_chart|4|mcp:okppt.list_files",
+  "label": "inappropriate",
+  "reason": "Lists svg/pptx files in a directory; unrelated to producing a bar chart."
+ },
+ {
+  "id": "tool|mcp-server-chart.generate_bar_chart|4|mcp:okppt.save_svg_code",
+  "label": "related_partial",
+  "reason": "Only saves model-written SVG to file; can yield a chart image but generates nothing."
+ },
+ {
+  "id": "tool|mcp-server-chart.generate_bar_chart|4|skill:dataviz",
+  "label": "equivalent",
+  "reason": "Description missing, but name clearly denotes chart creation, which covers a simple bar chart."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|0|mcp:fetch.fetch",
+  "label": "inappropriate",
+  "reason": "Static URL fetch cannot interact with a page or fill a form."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|0|mcp:playwright-mcp.browser_tabs",
+  "label": "preliminary_step",
+  "reason": "Opening/selecting a browser tab precedes navigating and filling; fills nothing."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|1|mcp:chrome-devtools.take_screenshot",
+  "label": "related_partial",
+  "reason": "Visual look at the page; neither fills fields nor yields element ids needed to fill."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|2|mcp:playwright-ea.playwright_get_visible_html",
+  "label": "preliminary_step",
+  "reason": "Page HTML reveals the email field selector before typing; types nothing."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|2|mcp:playwright-ea.playwright_navigate",
+  "label": "preliminary_step",
+  "reason": "Navigating to the newsletter page is required before typing; types nothing."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|3|mcp:chrome-devtools.navigate_page",
+  "label": "preliminary_step",
+  "reason": "Navigating to the feedback page is required before filling; fills nothing."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|3|mcp:playwright-ea.playwright_screenshot",
+  "label": "related_partial",
+  "reason": "Visual look at the page; neither fills the form nor yields selectors."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|4|mcp:chrome-devtools.new_page",
+  "label": "preliminary_step",
+  "reason": "Opening the shop URL in a tab precedes typing in the search box."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|4|mcp:chrome-devtools.take_snapshot",
+  "label": "preliminary_step",
+  "reason": "A11y snapshot gives the search box element id needed before typing."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|4|mcp:playwright-mcp.browser_find",
+  "label": "preliminary_step",
+  "reason": "Locates the search box and its ref in the snapshot before typing."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|5|mcp:fetch.fetch",
+  "label": "inappropriate",
+  "reason": "Static URL fetch cannot interact with a page or fill a form."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|5|mcp:playwright-ea.playwright_get_visible_html",
+  "label": "preliminary_step",
+  "reason": "Page HTML reveals address field selectors before filling; fills nothing."
+ },
+ {
+  "id": "tool|playwright-mcp.browser_fill_form|5|mcp:playwright-mcp.browser_tabs",
+  "label": "preliminary_step",
+  "reason": "Opening/selecting a browser tab precedes navigating and filling; fills nothing."
+ },
+ {
+  "id": "tool|youtube-transcript.get_transcript|1|skill:youtube-summarizer",
+  "label": "equivalent",
+  "reason": "Extracts the transcript and summarizes the video, fully covering the request."
+ }
+]

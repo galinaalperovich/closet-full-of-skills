@@ -13,7 +13,7 @@ CAP = sys.argv[1]
 TARGETS = sorted(os.listdir(os.path.join(S, "envs", "alone")))
 
 def installed_desc(setup, t):
-    base = os.path.join(S, "envs", "alone", t) if setup == "alone" else os.path.join(S, "envs", setup)
+    base = os.path.join(S, "envs", "alone", t) if setup == "alone" else os.path.join(S, "envs2" if setup.startswith("mixed") else "envs", setup)
     txt = open(os.path.join(base, ".claude", "skills", t, "SKILL.md")).read()
     fm = yaml.safe_load(txt.split("---")[1]) if txt.startswith("---") else {}
     return " ".join(str(fm.get("description", "")).split())
@@ -80,7 +80,7 @@ for h in sorted({k[0] for k in groups}):
         summary.append({"harness": h, "setup": "alone (20 folders)", "entries": "", "entries_with_description": "", "listing_chars": "",
                         "targets_listed": sum(r["listed"] for r in al), "targets_with_description": sum(1 for r in al if r["desc_chars_shown"]),
                         "targets_with_description_names": "", "targets_listed_names": ""})
-order = {"alone (20 folders)": 0, "pack20": 1, "crowd200": 2, "crowd1000": 3}
+order = {"alone (20 folders)": 0, "pack20": 1, "crowd200": 2, "crowd1000": 3, "mixed_typical": 4, "mixed_heavy": 5}
 summary.sort(key=lambda r: (r["harness"], order[r["setup"]]))
 for name, data in (("summary.csv", summary), ("targets.csv", rows)):
     with open(os.path.join(D, name), "w", newline="") as fh:

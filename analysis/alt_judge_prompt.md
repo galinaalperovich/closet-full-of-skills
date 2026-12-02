@@ -18,3 +18,7 @@ Label each item with exactly one of:
 - "unassessable": the description is missing or too vague to decide (e.g. "(Claude Code built-in skill; description not captured)" where the name alone doesn't settle it).
 
 Be consistent and conservative; do not reward an alternative just because it shares a keyword. Write the output with a script or the Write tool to analysis/alt_judgments.json as a JSON list of {"id": ..., "label": ..., "reason": "<= 20 words"} covering all 210 ids exactly once (validate the count and the label vocabulary before finishing). Reply with only a short summary: label counts and any items you found genuinely ambiguous.
+
+---
+
+A third batch of 63 pairs, from the second collection of the Claude Code runs (2 December 2026), was rated the same way: `alt_judge_make_batch3.py` wrote `alt_judge_input_3.json`, and a separate agent with the prompt above (file names and count changed) wrote `alt_judgments_3.json` directly, without a rules file.

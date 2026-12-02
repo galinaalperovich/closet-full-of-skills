@@ -35,8 +35,11 @@ shutil.rmtree(os.path.join(ROOT,"envs"),ignore_errors=True)
 for name,(d,w) in targets.items(): write(os.path.join(ROOT,"envs","alone",name),name,d,w)
 for cond,k in (("pack20",0),("crowd200",200),("crowd1000",1000)):
     b=os.path.join(ROOT,"envs",cond)
-    for name,(d,w) in targets.items(): write(b,name,d,w)
-    for n in names[:k]: write(b,n,*pool[n])
+    # Write in a shuffled order. Claude Code's Glob lists files by modification time, so with the targets written
+    # first (as in the November folders) a broad file search showed the 20 targets ahead of every filler.
+    items=[(name,d,w) for name,(d,w) in targets.items()]+[(x,*pool[x]) for x in names[:k]]
+    random.Random(11).shuffle(items)
+    for name,d,w in items: write(b,name,d,w)
     tot=sum(len(n)+min(1536,len(" ".join(x)))for n,x in list(targets.items())+[(n,pool[n]) for n in names[:k]])
     print(cond,len(targets)+k,"skills, listing chars",tot)
 print("pool",len(names))

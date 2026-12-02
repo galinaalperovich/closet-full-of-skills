@@ -4,8 +4,8 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "analysis", "
 B = os.path.dirname(os.path.abspath(__file__))
 rd = lambda f: list(csv.DictReader(open(os.path.join(D, f))))
 FONT = 'font-family="IBM Plex Sans, system-ui, sans-serif"'; MONO = 'font-family="IBM Plex Mono, ui-monospace, monospace"'
-COL = {"Haiku": "var(--s-haiku)", "Sonnet": "var(--s-sonnet)", "Fable": "var(--s-fable)", "GPT": "var(--s-gpt)", "GPT-6 Astra": "var(--s-gpt)", "GPT-6 Sol": "var(--s-gpt)"}
-ALLM = ("haiku", "sonnet", "fable", "gpt", "gpt_sol")
+COL = {"Haiku": "var(--s-haiku)", "Sonnet": "var(--s-sonnet)", "Fable": "var(--s-fable)", "Opus": "var(--s-opus)", "GPT": "var(--s-gpt)", "GPT-6 Astra": "var(--s-gpt)", "GPT-6 Sol": "var(--s-gpt)"}
+ALLM = ("haiku", "sonnet", "opus", "fable", "gpt", "gpt_sol")
 F = lambda x: float(x)
 out = {}
 
@@ -67,7 +67,7 @@ e1h = {(r["model"], r["setup"]): r for r in rd("e1_rates.csv")}
 # model, labelled at its end. A shaded band marks the step where the harness starts cutting the listing, and a note on
 # the left points at the early slip of the smaller models.
 HSET = [(1, "1 skill", "alone", 0), (20, "20 skills", "pack20", 2.9), (220, "~200 skills", "crowd200", 1.6), (1020, "~1,000 skills", "crowd1000", 1.0)]
-HMOD = [("fable", "Fable 5.2", "var(--s-fable)", False), ("sonnet", "Sonnet", "var(--s-sonnet)", False), ("haiku", "Haiku", "var(--s-haiku)", False),
+HMOD = [("fable", "Fable 5.2", "var(--s-fable)", False), ("opus", "Opus 5.5", "var(--s-opus)", False), ("sonnet", "Sonnet", "var(--s-sonnet)", False), ("haiku", "Haiku", "var(--s-haiku)", False),
         ("gpt_sol", "GPT-6 Sol", "var(--s-gpt)", False), ("gpt", "GPT-6 Astra", "var(--s-gpt)", True)]
 _hv = lambda m, s: round(100 * F(e1h[(m, s)]["rate"]))
 HS = 84
@@ -100,7 +100,7 @@ for k, (n, lab, s, r) in enumerate(HSET):                  # the closets, as x-a
     hero.append(f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="9" fill="var(--accent)" fill-opacity=".22"/>'
                 f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>')
     hero.append(f'<text x="{cx}" y="{y0 + HS + 28}" text-anchor="middle" font-size="21" font-weight="600" fill="currentColor">{lab}</text>')
-hero.append(f'<text x="{HXC[1]}" y="136" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor" fill-opacity=".72">Smaller models slip</text>'
+hero.append(f'<text x="{HXC[1]}" y="136" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor" fill-opacity=".72">Some models slip</text>'
             f'<text x="{HXC[1]}" y="157" text-anchor="middle" font-size="17" font-weight="600" fill="currentColor" fill-opacity=".72">with just 20 skills</text>')
 ends = []
 for m, name, col, dash in HMOD:
@@ -121,9 +121,9 @@ for y, name, v, col, py in ends:
     hero.append(f'<line x1="{HXC[3] + 9}" y1="{py:.1f}" x2="{bx1 + 8}" y2="{y:.1f}" stroke="{col}" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="2 3"/>')
     hero.append(f'<text x="{bx1 + 14}" y="{y + 7:.1f}" font-size="20" fill="currentColor"><tspan font-weight="700">{v}%</tspan> {name}</text>')
 _ser = lambda m: ", ".join(f"{_hv(m, s)}%" for _, _, s, _ in HSET)
-out["fig_hero"] = (f'<svg viewBox="0 0 1200 600" role="img" aria-label="Headline image. A line chart of how often the agent picked the skill a request was written for, with that skill installed alone and then among 20, 220 and 1,020 skills: '
-                   f'Claude Fable 5.2 {_ser("fable")}; Sonnet {_ser("sonnet")}; Haiku {_ser("haiku")} (Claude Code); GPT-6 Sol {_ser("gpt_sol")}; GPT-6 Astra {_ser("gpt")} (Codex). '
-                   f'The smaller models slip with just 20 skills; alone, the skill is picked most of the time; from about 220 skills the harness starts cutting the skill listing, and the strong models drop too.">'
+out["fig_hero"] = (f'<svg viewBox="36 12 1104 570" role="img" aria-label="Headline image. A line chart of how often the agent picked the skill a request was written for, with that skill installed alone and then among 20, 220 and 1,020 skills: '
+                   f'Claude Fable 5.2 {_ser("fable")}; Opus 5.5 {_ser("opus")}; Sonnet {_ser("sonnet")}; Haiku {_ser("haiku")} (Claude Code); GPT-6 Sol {_ser("gpt_sol")}; GPT-6 Astra {_ser("gpt")} (Codex). '
+                   f'Some models slip with just 20 skills; alone, the skill is picked most of the time; from about 220 skills the harness starts cutting the skill listing, and the strong models drop too.">'
                    f'<g {FONT}><text x="561" y="47" text-anchor="end" font-size="32" font-weight="600" fill="currentColor">How often the agent picks the skill</text>'
                    f'<circle cx="582" cy="36" r="14" fill="var(--accent)" fill-opacity=".22"/><circle cx="582" cy="36" r="7.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2.5"/>'
                    f'<text x="603" y="47" font-size="32" font-weight="600" fill="currentColor">a request was written for</text>'
@@ -178,7 +178,7 @@ for k, (lab, sub, n, r) in enumerate(boxes):
     bx.append(f'<circle cx="{x + BW/2:.1f}" cy="114" r="7" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>')
     bx.append(f'<text x="{x + BW/2:.1f}" y="192" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">{k+1}. {lab}</text>')
     bx.append(f'<text x="{x + BW/2:.1f}" y="209" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".7">{sub}</text>')
-out["fig_setup"] = f'''<svg viewBox="0 0 980 250" role="img" aria-label="Diagram of the experiment. One request, written for one target skill or tool, is sent in four setups: the target alone, the 20 targets together, about 220 installed, and all of them (1,020 skills or 791 tools). Each run goes to Claude Code with Haiku, Sonnet or Fable, or to Codex with GPT-6 Astra or GPT-6 Sol. The score is the share of requests where the agent picked the target.">
+out["fig_setup"] = f'''<svg viewBox="0 0 980 250" role="img" aria-label="Diagram of the experiment. One request, written for one target skill or tool, is sent in four setups: the target alone, the 20 targets together, about 220 installed, and all of them (1,020 skills or 791 tools). Each run goes to Claude Code with Haiku, Sonnet, Opus or Fable, or to Codex with GPT-6 Astra or GPT-6 Sol. The score is the share of requests where the agent picked the target.">
 <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
 <g {FONT}>
 <rect x="2" y="70" width="210" height="88" rx="6" fill="var(--accent)" fill-opacity=".10" stroke="var(--accent)" stroke-width="2"/>
@@ -192,7 +192,7 @@ out["fig_setup"] = f'''<svg viewBox="0 0 980 250" role="img" aria-label="Diagram
 <text x="900" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Picked the target?</text>
 <text x="900" y="118" text-anchor="middle" font-size="12" fill="currentColor"><tspan fill="var(--band-hi)" font-weight="600">yes</tspan> / <tspan fill="var(--band-lo)" font-weight="600">no</tspan></text>
 <text x="900" y="142" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".75">score = share of yes</text>
-<text x="{X0 + 2*(BW+GAP) - GAP/2:.0f}" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".75">each run: Claude Code (Haiku, Sonnet, Fable) or Codex (GPT-6 Astra, GPT-6 Sol)</text>
+<text x="{X0 + 2*(BW+GAP) - GAP/2:.0f}" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".75">each run: Claude Code (Haiku, Sonnet, Opus, Fable) or Codex (GPT-6 Astra, GPT-6 Sol)</text>
 </g>
 <g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ah2)">
 <line x1="212" y1="114" x2="246" y2="114"/>
@@ -204,7 +204,7 @@ out["fig_setup"] = f'''<svg viewBox="0 0 980 250" role="img" aria-label="Diagram
 e1 = {(r["model"], r["setup"]): r for r in rd("e1_rates.csv")}
 S = ["alone", "pack20", "crowd200", "crowd1000"]
 ser = []
-MN = (("fable", "Fable"), ("sonnet", "Sonnet"), ("haiku", "Haiku"), ("gpt", "GPT-6 Astra"), ("gpt_sol", "GPT-6 Sol"))
+MN = (("fable", "Fable"), ("opus", "Opus"), ("sonnet", "Sonnet"), ("haiku", "Haiku"), ("gpt", "GPT-6 Astra"), ("gpt_sol", "GPT-6 Sol"))
 def e1ci(m, s):   # request-cluster interval; Wilson where every run succeeded (resampling cannot produce a failure there)
     r = e1[(m, s)]; k = ("wilson_lo", "wilson_hi") if r["target_selected"] == r["n"] else ("req_boot_lo", "req_boot_hi")
     return (100 * F(r[k[0]]), 100 * F(r[k[1]]))
@@ -219,7 +219,7 @@ out["fig_skills"] = line_chart(ser, ["Target alone", "20 skills", "220 skills", 
 e2 = {(r["model"], r["setup"]): r for r in rd("e2_mcp_rates.csv")}
 M = ["mcp_alone", "mcp_pack20", "mcp_crowd200", "mcp_crowdall"]
 ser = []
-CL3 = (("fable", "Fable"), ("sonnet", "Sonnet"), ("haiku", "Haiku"), ("gpt_sol", "GPT-6 Sol"))
+CL3 = (("fable", "Fable"), ("opus", "Opus"), ("sonnet", "Sonnet"), ("haiku", "Haiku"), ("gpt_sol", "GPT-6 Sol"))
 for m, nm in CL3:
     ser.append(dict(name=nm, tip=f"{nm} skills", short=f"{nm} skills", color=COL[nm], values=[100 * F(e1[(m, s)]["rate"]) for s in S],
                     ci=[e1ci(m, s) for s in S]))
@@ -235,7 +235,7 @@ out["fig_fade"] = line_chart(ser, ["Alone", "20 installed", "~220 installed", "A
 # --- Fig: what happened on misses at 1,020 skills
 segs = [("Designated skill", "target"), ("Equivalent alternative", "eq"), ("Other alternative", "alt"), ("No skill detected, finished", "none"), ("No skill detected, hit turn limit", "cap")]
 rows = []
-for m, nm in (("haiku", "Haiku"), ("sonnet", "Sonnet"), ("fable", "Fable"), ("gpt", "GPT-6 Astra"), ("gpt_sol", "GPT-6 Sol")):
+for m, nm in (("haiku", "Haiku"), ("sonnet", "Sonnet"), ("opus", "Opus"), ("fable", "Fable"), ("gpt", "GPT-6 Astra"), ("gpt_sol", "GPT-6 Sol")):
     r = e1[(m, "crowd1000")]; n = F(r["n"])
     vals = [F(r["target_selected"]), F(r["miss_alt_equivalent"]), F(r["miss_alt_related"]) + F(r["miss_alt_inappropriate"]) + F(r["miss_alt_unassessable"]),
             F(r["miss_no_skill_completed"]), F(r["miss_no_skill_turn_limit"])]
@@ -294,14 +294,14 @@ out["fig_mix"] = f'<svg viewBox="0 0 {W} {Hh}" role="img" aria-label="Bars with 
 # --- Fig: forest plot, paired change versus "alone" (percentage points, 95% CI by request-cluster bootstrap)
 pv = rd("paired_vs_alone.csv")
 SIZE = {"pack20": "20", "crowd200": "~220", "crowd1000": "1,020", "mcp_pack20": "20", "mcp_crowd200": "~220", "mcp_crowdall": "791"}
-NM = {"haiku": "Haiku", "sonnet": "Sonnet", "fable": "Fable", "gpt": "GPT-6 Astra", "gpt_sol": "GPT-6 Sol"}
+NM = {"haiku": "Haiku", "sonnet": "Sonnet", "opus": "Opus", "fable": "Fable", "gpt": "GPT-6 Astra", "gpt_sol": "GPT-6 Sol"}
 # One block per model: three rows (20, ~220, all installed), each with the skills change (filled dot) and the tools change
 # (hollow dot) on the same axis, so skills and tools can be compared model by model.
-HARN = {"haiku": "Claude Code", "sonnet": "Claude Code", "fable": "Claude Code", "gpt": "Codex", "gpt_sol": "Codex"}
+HARN = {"haiku": "Claude Code", "sonnet": "Claude Code", "opus": "Claude Code", "fable": "Claude Code", "gpt": "Codex", "gpt_sol": "Codex"}
 PV = {(r["experiment"], r["model"], r["to_setup"]): r for r in pv}
 TOOLS_EXP = "E2 MCP single-step tools"
 LEVELS = [("20 installed", "pack20", "mcp_pack20"), ("~220 installed", "crowd200", "mcp_crowd200"), ("all installed", "crowd1000", "mcp_crowdall")]
-FOREST_M = [m for m in ("haiku", "sonnet", "fable", "gpt", "gpt_sol")]
+FOREST_M = [m for m in ("haiku", "sonnet", "opus", "fable", "gpt", "gpt_sol")]
 W = 790; x0, x1 = 225, 575; X = lambda d: x0 + (x1 - x0) * (d + 100) / 110
 rows_svg = []; y = 62
 rows_svg.append(f'<circle cx="{x0}" cy="14" r="5.5" fill="currentColor" stroke="currentColor" stroke-width="2"/><text x="{x0+12}" y="18" font-size="12" fill="currentColor">skills (all = 1,020)</text>'
@@ -362,8 +362,10 @@ for v in (0, 25, 50, 75, 100):
     parts.append(f'<text x="{X(v):.1f}" y="{y}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".7">{v}%</text>')
 parts.append(f'<text x="{x1+34}" y="{y}" font-size="11" fill="currentColor" fill-opacity=".7">alone → 1,020</text>')
 grid_top = y + 8; y += 26
+DB_GROUPS = []
 for name, sub, test, k in bands:
     rows = sorted([r for r in pt if test(r["c"])], key=lambda r: (-r["c"], -r["a"], r["target"]))
+    DB_GROUPS.append((name, rows))
     parts.append(f'<rect x="12" y="{y-9}" width="4" height="13" rx="1" fill="var(--band-{k})"/>'
                  f'<text x="22" y="{y+2}" font-size="12.5" font-weight="600" fill="currentColor">{name}<tspan font-weight="400" fill-opacity=".7"> · {sub} with 1,020 skills ({len(rows)})</tspan></text>')
     y += 22
@@ -379,10 +381,9 @@ for name, sub, test, k in bands:
         y += 21
     y += 12
 grid = "".join(f'<line x1="{X(v):.1f}" y1="{grid_top}" x2="{X(v):.1f}" y2="{y-14}" stroke="currentColor" stroke-opacity=".1"/>' for v in (0, 25, 50, 75, 100))
-out["fig_dumbbell"] = (f'<svg viewBox="0 0 {W} {y}" role="img" aria-label="Arrow chart for Sonnet: each skill from installed alone to installed among 1,020 others, 18 runs each, grouped by where it ends up. '
-                       'Kept being selected: grill-me and json-canvas 100 to 94 percent, mcp-builder 100 to 78, xlsx 83 to 78, pptx 100 to 67. '
-                       'Sometimes: docx 94 to 56, pdf 100 to 50, tdd 100 to 39, obsidian-markdown 83 to 33. '
-                       'Rarely or never: 11 skills, including seo-audit, security-and-hardening, diagnosing-bugs and animate, which fell from 100 to 0.">'
+out["fig_dumbbell"] = (f'<svg viewBox="0 0 {W} {y}" role="img" aria-label="Arrow chart for Sonnet: each skill from installed alone to installed among 1,020 others, 6 runs each, grouped by where it ends up. '
+                       + " ".join(f'{name}: ' + (", ".join(f'{r["target"]} {r["a"]:.0f} to {r["c"]:.0f}' for r in rows_) or "none") + "." for name, rows_ in DB_GROUPS)
+                       + ' Values in percent.">'
                        f'<defs>{defs}</defs><g {FONT}>{grid}{"".join(parts)}</g></svg>')
 
 # --- Fig: toy softmax, share of attention left for the target skill (illustration, not data)

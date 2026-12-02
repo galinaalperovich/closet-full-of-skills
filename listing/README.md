@@ -1,6 +1,6 @@
 # Captured skill listings
 
-What Claude Code and Codex put in the skill listing they send to the model, in each skills setup of Experiment 1. Captured on 24 November 2026, after the main runs, with the harness versions of the study (Claude Code 2.1.328, Codex CLI 0.160.0). The method and findings are also in `METHODOLOGY.md` §10.
+What Claude Code and Codex put in the skill listing they send to the model, in each skills setup of Experiment 1. The first captures were made on 24 November 2026, after the first collection's main runs (Claude Code 2.1.328, Codex CLI 0.160.0). The captures of the second collection (2 December 2026, Claude Code 2.1.332) are labelled `claude-c2-*`. The method and findings are also in `METHODOLOGY.md` §10.
 
 ## How it works
 
@@ -9,7 +9,7 @@ What Claude Code and Codex put in the skill listing they send to the model, in e
 - It sends one request per target folder in `alone` (the target's first request in `skills/prompts.json`) and one request (the first `pdf` request) in each of `pack20`, `crowd200` and `crowd1000`.
 - `analyze_listing.py` reads the recorded requests, extracts the skill listing and writes the two CSV files. No request text is copied into them.
 - The raw request bodies are not published, because they contain the harness system prompts and local paths.
-- Skills only. The MCP setups were not captured.
+- Skills only: the tool listings were not captured. The two mixed setups of Experiment 3 are captured for their skill listing (second collection).
 
 ## Files
 
@@ -29,7 +29,22 @@ The `harness` column:
 | `claude-fable` | The same with Fable 5.2, captured on 25 November 2026 after its runs (`pack20`, `crowd200` and `crowd1000`; the listing is identical to Haiku's) |
 | `claude-fresh` | Claude Code with a clean usage record (a separate `CLAUDE_CONFIG_DIR`) |
 | `claude-seeded` | Claude Code with a usage record seeded with heavy use of `seo-audit` and `pdf` |
+| `claude-opus-2.1.332` | Claude Code 2.1.332 with Opus 5.5 (`crowd200` and `crowd1000`), captured on 2 December 2026 after the first Opus runs, from the Claude desktop app's environment: at 1,020 skills 1,038 names, 16 with a description, none of them a target |
+| `claude-c2-before-e1`, `claude-c2-after-e1`, `claude-c2-end` | **The listings behind the published Claude Code results** (second collection, 2 December 2026): Claude Code 2.1.332 started with a plain-terminal environment, captured before its skills runs, after them and at the end of the collection. The three are identical. `claude-c2-end` also has the two mixed setups of Experiment 3 |
+| `claude-c2-raised-budget` | The same with `SLASH_COMMAND_TOOL_CHAR_BUDGET=1000000`: every entry keeps its description (about 187,000 characters at 1,020 skills) |
 | `codex` | Codex CLI |
+
+## Findings of the second collection (the published results)
+
+| Setup | Claude Code 2.1.332, plain-terminal environment |
+|---|---|
+| `pack20` (20 skills) | All 34 entries (20 targets + 14 harness skills), full descriptions |
+| `crowd200` (~220 skills) | 234 entries, 108 with a description; all 20 targets described |
+| `crowd1000` (1,020 skills) | 1,034 entries, 19 with a description; 6 targets described (`grill-me`, `json-canvas`, `mcp-builder`, `pptx`, `seo-audit`, `tdd`) |
+| `mixed_typical` (100 skills + 437 tools) | 114 entries, 82 with a description; all 20 Experiment 1 targets described |
+| `mixed_heavy` (400 skills + 791 tools) | 414 entries, 67 with a description; all 20 Experiment 1 targets described |
+
+The usage record was the experimenter's, which earlier runs had filled with the targets. The rows below are the captures of the first collection.
 
 ## Findings
 

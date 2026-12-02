@@ -3,11 +3,11 @@ import json, os, re
 B = os.path.dirname(os.path.abspath(__file__))
 fig = json.load(open(os.path.join(B, "figs.json")))
 t = open(os.path.join(B, "post.tpl.html")).read(); css = t[t.index("<style>") + 7:t.index("</style>")]
-css = css.replace("--s-haiku:#f0a050; --s-sonnet:#8aa6ff; --s-gpt:#5fd39a", "--s-haiku:#cf7c2e; --s-sonnet:#6f8be6; --s-gpt:#2fa86f; --s-fable:#d867a8;"
+css = css.replace("--s-haiku:#f0a050; --s-sonnet:#8aa6ff; --s-gpt:#5fd39a", "--s-haiku:#cf7c2e; --s-sonnet:#6f8be6; --s-gpt:#2fa86f; --s-fable:#d867a8; --s-opus:#a98af0;"
   " --seg-target:#4fc1b9; --on-seg-target:#0d1f1e; --seg-eq:#2c7a75; --on-seg-eq:#e5e8eb; --seg-alt:#6b7681; --on-seg-alt:#ffffff; --seg-none:#3a434b; --on-seg-none:#e5e8eb; --seg-cap:#3a434b; --on-seg-cap:#e5e8eb;"
   " --seq1:#2a5a57; --seq2:#3f938c; --seq3:#7fd3cc; --band-hi:#22a094; --band-mid:#8b949e; --band-lo:#e4664c;"
   " --row-good:rgba(34,160,148,.17); --row-bad:rgba(228,102,76,.17); --row-warn:rgba(240,190,60,.17); --box-bg:rgba(79,193,185,.08)")
-css = css.replace("--s-haiku:#b35c00; --s-sonnet:#3157c4; --s-gpt:#0f7a4a;", "--s-haiku:#b35c00; --s-sonnet:#3157c4; --s-gpt:#0f7a4a; --s-fable:#a8257a;"
+css = css.replace("--s-haiku:#b35c00; --s-sonnet:#3157c4; --s-gpt:#0f7a4a;", "--s-haiku:#b35c00; --s-sonnet:#3157c4; --s-gpt:#0f7a4a; --s-fable:#a8257a; --s-opus:#6d3fc0;"
   " --seg-target:#0f6e6a; --on-seg-target:#ffffff; --seg-eq:#7fbcb7; --on-seg-eq:#0d1f1e; --seg-alt:#8a949e; --on-seg-alt:#ffffff; --seg-none:#d9dee2; --on-seg-none:#1d2126; --seg-cap:#d9dee2; --on-seg-cap:#1d2126;"
   " --seq1:#a9d6d2; --seq2:#4f9e98; --seq3:#0b4f4c; --band-hi:#00897b; --band-mid:#8a949e; --band-lo:#c4432b;"
   " --row-good:rgba(0,137,123,.11); --row-bad:rgba(196,67,43,.10); --row-warn:rgba(235,175,20,.20); --box-bg:rgba(15,110,106,.05);")
@@ -24,7 +24,7 @@ h2[id],h3[id]{scroll-margin-top:1rem}
 .ci{color:var(--muted);opacity:.72;font-size:.85em;white-space:nowrap}
 tr.row-good td{background:var(--row-good)} tr.row-bad td{background:var(--row-bad)} tr.row-warn td{background:var(--row-warn)}
 article>.byline{margin:-.3rem 0 .6rem}
-figure.hero{margin:.2rem 0 1.4rem;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);padding:1.1rem 1.3rem .7rem}
+figure.hero{margin:.2rem 0 1.4rem;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);padding:.9rem .6rem .5rem}
 details.fold{margin:2rem 0 0} details.fold>summary{cursor:pointer} details.fold>summary>h2{display:inline-block;margin:0;vertical-align:middle}
 details.fold[open]>summary{margin-bottom:1rem} details.fold>summary::marker{color:var(--muted)}
 figcaption{font-style:italic}
@@ -51,7 +51,8 @@ L = {
  "cc_skills": "https://code.claude.com/docs/en/skills.md", "codex_skills": "https://learn.chatgpt.com/docs/build-skills", "spec": "https://agentskills.io/specification",
  "anth_skills": "https://github.com/anthropics/skills", "sickn33": "https://github.com/sickn33/agentic-awesome-skills", "ragmcp": "https://arxiv.org/abs/2505.03275",
  "toolsearch": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool", "advtool": "https://anthropic.com/engineering/advanced-tool-use",
- "cursor40": "https://forum.cursor.com/t/tools-limited-to-40-total/67976", "spence": "https://scottspence.com/posts/how-to-make-claude-code-skills-activate-reliably",
+ "cursor40": "https://forum.cursor.com/t/tools-limited-to-40-total/67976", "spence": "https://scottspence.com/posts/how-to-make-claude-code-skills-activate-reliably", "spence2": "https://scottspence.com/posts/measuring-claude-code-skill-activation-with-sandboxed-evals",
+ "romanov": "https://towardsdatascience.com/a-session-start-hook-raised-claude-code-skill-firing-from-15-to-62/",
  "seleznov": "https://medium.com/@ivan.seleznov1/why-claude-code-skills-dont-activate-and-how-to-fix-it-86f679409af1", "crosley": "https://blakecrosley.com/blog/skills-my-agent-could-not-see",
  "livemcp": "https://arxiv.org/abs/2508.01780", "livemcp_gh": "https://github.com/icip-cas/LiveMCPBench", "ghmcp": "https://github.com/github/github-mcp-server",
  "cdt": "https://github.com/ChromeDevTools/chrome-devtools-mcp", "pwmcp": "https://github.com/microsoft/playwright-mcp", "trending": "https://github.com/trending?since=monthly",
@@ -87,11 +88,11 @@ E3 = {(r["model"], r["setup"], r["kind"]): r for r in rdv("e3_mixed_rates.csv")}
 E3P = {(r["model"], r["comparison"]): r for r in rdv("e3_paired.csv")}
 EC = {(r["model"], r["series"], r["setup"]): r for r in rdv("e3_chart_rates.csv")}
 BRW = {(r["model"], r["setup"]): r for r in rdv("raw_browser.csv")}
-CM = ("haiku", "sonnet")                       # Claude Code models that also ran the mixed setups
-C3 = ("haiku", "sonnet", "fable")              # Claude Code models with the skills and MCP experiments
-T4 = ("haiku", "sonnet", "fable", "gpt_sol")   # configurations with the complete MCP experiment
-ALLM = ("haiku", "sonnet", "fable", "gpt", "gpt_sol")
-MNAME = {"haiku": "Haiku", "sonnet": "Sonnet", "fable": "Fable", "gpt": "GPT-6 Astra", "gpt_sol": "GPT-6 Sol"}
+CM = ("haiku", "sonnet", "opus")               # Claude Code models that also ran the mixed setups
+C3 = ("haiku", "sonnet", "opus", "fable")      # Claude Code models with the skills and MCP experiments
+T4 = ("haiku", "sonnet", "opus", "fable", "gpt_sol")   # configurations with the complete MCP experiment
+ALLM = ("haiku", "sonnet", "opus", "fable", "gpt", "gpt_sol")
+MNAME = {"haiku": "Haiku", "sonnet": "Sonnet", "opus": "Opus", "fable": "Fable", "gpt": "GPT-6 Astra", "gpt_sol": "GPT-6 Sol"}
 LIST = lambda xs: (lambda v: ", ".join(v[:-1]) + " and " + v[-1])(list(xs))   # "a, b and c"
 def mcp_cell(m, st, all20=False):
     r = E2[(m, st)]
@@ -160,9 +161,73 @@ def MISS(m):   # misses at 1,020 skills: total, another skill picked, of those r
     alt = g("miss_alt_equivalent") + g("miss_alt_related") + g("miss_alt_inappropriate") + g("miss_alt_unassessable")
     return dict(n=g("n") - g("target_selected"), alt=alt, eq=g("miss_alt_equivalent"), unrated=g("miss_alt_unassessable"),
                 none=g("miss_no_skill_completed") + g("miss_no_skill_turn_limit"))
-MF, MA, MS = MISS("fable"), MISS("gpt"), MISS("gpt_sol")
+MF, MA, MS, MO = MISS("fable"), MISS("gpt"), MISS("gpt_sol"), MISS("opus")
+def MX(m, st="crowd1000"):   # misses: total, no skill and finished, no skill and out of turns, opened the skill file with Read instead
+    r = E1[(m, st)]; g = lambda k: int(r[k])
+    return dict(n=g("n") - g("target_selected"), done=g("miss_no_skill_completed"), tl=g("miss_no_skill_turn_limit"),
+                none=g("miss_no_skill_completed") + g("miss_no_skill_turn_limit"), read=g("miss_read_target_file"))
+READ_ALL = {m: sum(int(E1[(m, st)]["miss_read_target_file"]) for st in ("alone", "pack20", "crowd200", "crowd1000")) for m in C3}
+CC_BUILTIN = {r["n_skills"] for r in [json.loads(l) for l in open(os.path.join(B, "..", "skills", "sonnet_c2.jsonl"))] if r["cond"] == "alone"}
+assert len(CC_BUILTIN) == 1; CC_BUILTIN = CC_BUILTIN.pop() - 1
+CC_VERSION = {r["cc_version"] for m in C3 for r in [json.loads(l) for l in open(os.path.join(B, "..", "skills", f"{m}_c2.jsonl"))]}
+assert len(CC_VERSION) == 1; CC_VERSION = CC_VERSION.pop()
+# Earlier Claude Code runs kept in the repo (analysis/first_collection/); not used in the post
+_fc = {(r["model"], r["setup"]): r for r in csv.DictReader(open(os.path.join(B, "..", "analysis", "first_collection", "derived", "e1_rates.csv")))}
+FCR = lambda m, s: P(_fc[(m, s)]["rate"])
+E1SET = ("alone", "pack20", "crowd200", "crowd1000")
+E1LINE = lambda m, src=None: LIST((E1R(m, st) if src is None else src(m, st)) + "%" for st in E1SET)
+# Check runs (skills/checks/): 120 requests each, compared with the first collection's Opus and Sonnet runs of the same day,
+# which used the same folders and Claude Code version from the desktop app's environment
+def _jl(*a): return [json.loads(l) for l in open(os.path.join(B, "..", *a))]
+_rate = lambda rs: round(100 * sum(r["hit"] for r in rs) / len(rs))
+CHK = {k: _rate(_jl("skills", "checks", f)) for k, f in (("env_opus", "cleanenv_opus_pack20.jsonl"), ("env_sonnet", "cleanenv_sonnet_pack20.jsonl"),
+       ("effort_opus", "efforthigh_opus_pack20.jsonl"), ("turns_opus", "turns8_opus_crowd1000.jsonl"), ("turns_sonnet", "turns8_sonnet_crowd1000.jsonl"))}
+CHK_BASE = {"opus20": _rate([r for r in _jl("skills", "opus.jsonl") if r["cond"] == "pack20"]), "sonnet20": _rate([r for r in _jl("skills", "sonnet_v332_control.jsonl") if r["cond"] == "pack20"]),
+            "opus1k": _rate([r for r in _jl("skills", "opus.jsonl") if r["cond"] == "crowd1000"]), "sonnet1k": _rate([r for r in _jl("skills", "sonnet_v332_control.jsonl") if r["cond"] == "crowd1000"])}
+_mt = {a: _jl("skills", f"memtest_sonnet_{a}.jsonl") for a in ("seeded", "clean")}
+MEMT = {a: _rate(rs) for a, rs in _mt.items()}
+_ck = {(r["check"], r["model"]): r for r in rdv("checks_paired.csv")}
+_ckp = lambda c, m: int(f'{100 * float(_ck[(c, m)]["diff"]):.0f}')
+CK_PTS = {"env_opus": _ckp("plain-terminal environment", "opus"), "env_sonnet": _ckp("plain-terminal environment", "sonnet"),
+          "effort": _ckp("--effort high", "opus"), "turns": _ckp("8 turns", "opus")}
+assert _ckp("8 turns", "sonnet") == CK_PTS["turns"]   # "for both"
+assert all(float(_ck[("plain-terminal environment", m)]["req_lo"]) > 0 for m in ("opus", "sonnet")) and float(_ck[("--effort high", "opus")]["req_lo"]) > 0
+assert all(float(_ck[(c, m)]["req_lo"]) < 0 for c, m in (("8 turns", "opus"), ("8 turns", "sonnet"), ("shared memory notes copied in", "sonnet")))   # "within noise", "no clear difference"
+# Guards for relationships the prose states in words (the build stops if the data no longer supports them)
+_PAIR = {(r["model"], r["from_setup"], r["to_setup"]): r for r in rdv("e1_paired.csv")}
+for _m in ("haiku", "sonnet", "opus"):   # "95% CIs exclude zero from 20 skills on for Haiku, Sonnet and Opus"
+    assert float(_PAIR[(_m, "alone", "pack20")]["skill_hi"]) < 0, _m
+for _m in ALLM:                          # "... at 1,020 for all six models"
+    assert float(_PAIR[(_m, "alone", "crowd1000")]["skill_hi"]) < 0, _m
+for _st in E1SET:                        # "at every size the order was Haiku, Sonnet, Opus, Fable"
+    _v = [float(E1[(m, _st)]["rate"]) for m in C3]; assert _v == sorted(_v) and len(set(_v)) == 4, (_st, _v)
+assert float(_PAIR[("fable", "alone", "pack20")]["req_hi"]) < 0     # "even Fable lost a little at 20" (request-level CI)
+def _gap(a, b, st):   # request-cluster 95% interval of model a minus model b in one setup (same requests), seed as in the analysis
+    import random as _r
+    ra = {(r["target"], r["i"]): r["hit"] for r in _jl("skills", f"{a}_c2.jsonl") if r["cond"] == st}; rb = {(r["target"], r["i"]): r["hit"] for r in _jl("skills", f"{b}_c2.jsonl") if r["cond"] == st}
+    k = sorted(ra); rnd = _r.Random(20261120); d = sorted(sum(ra[x] - rb[x] for x in [rnd.choice(k) for _ in k]) / len(k) for _ in range(2000))
+    return d[49], d[1949]
+_gaps = {st: _gap("opus", "sonnet", st) for st in E1SET}
+assert _gaps["crowd200"][0] > 0 and all(_gaps[st][0] <= 0 for st in ("alone", "pack20", "crowd1000")), _gaps   # "clear of the noise only at ~220 skills"
+
+_ec = lambda m, st: int(P(EC[(m, "skill requests", st)]["rate"]))
+for _m in CM:                            # Result 4: the mixed setups did not push skills below the skills-only setups of similar size
+    assert _ec(_m, "mixed_smaller") >= int(E1R(_m, "crowd200")) - 3 and _ec(_m, "mixed_larger") >= int(E1R(_m, "crowd1000")), _m
+assert _ec("sonnet", "mixed_smaller") > int(E1R("sonnet", "pack20")) - 5 and _ec("sonnet", "mixed_larger") > int(E1R("sonnet", "crowd200"))   # Sonnet: about its 20-skill level, and above 220
+
 SEE = lambda hid, text: f'<a href="#{hid}">→ {text}</a>'
 NB = lambda m, st: P(E2[(m, st)]["nonbrowser_rate"])
+_pts = lambda a, b: int(f"{100 * (float(a) - float(b)):.0f}")   # a change in whole points, from unrounded rates
+_mtl = [_pts(E2[(m, "mcp_alone")]["nonbrowser_rate"], E2[(m, "mcp_crowdall")]["nonbrowser_rate"]) for m in T4]
+_msl = [_pts(E1[(m, "alone")]["rate"], E1[(m, "crowd1000")]["rate"]) for m in T4]
+assert max(_mtl) < min(_msl), (_mtl, _msl)
+MCP_LOSS = f"{min(_mtl)} to {max(_mtl)}"; SK1K_LOSS = f"{min(_msl)} to {max(_msl)}"
+_exl = [_pts(E2[(m, "mcp_alone")]["nonbrowser_rate"], E2[(m, "mcp_crowdall")]["nonbrowser_exact_rate"]) for m in T4]
+EXACT_LOSS = f"{min(_exl)} to {max(_exl)}"
+SK_EQ_MAX = max(round(100 * int(E1[(m, "crowd1000")]["miss_alt_equivalent"]) / int(E1[(m, "crowd1000")]["n"])) for m in ALLM)
+_exd = {m: (_pts(E2[(m, "mcp_alone")]["nonbrowser_rate"], E2[(m, "mcp_crowdall")]["nonbrowser_exact_rate"]), _pts(E1[(m, "alone")]["rate"], E1[(m, "crowd1000")]["rate"])) for m in T4}
+EX_CLOSE = [m for m in T4 if _exd[m][1] - _exd[m][0] < 10]          # models whose exact-tool loss is within 10 points of their skill loss
+assert EX_CLOSE == ["fable"] and all(_exd[m][0] < _exd[m][1] for m in T4), _exd
 SUM_MCP = (f'Single-step tool selection went from {RNG(E2[(m, "mcp_alone")]["nonbrowser_rate"] for m in T4)}% alone to '
            f'{RNG(E2[(m, "mcp_crowdall")]["nonbrowser_rate"] for m in T4)}% among 791, in both harnesses.')
 def BRW2(m):   # the five browser targets in the two larger setups, where a tool to open the page is installed
@@ -176,8 +241,12 @@ _runs = lambda m, exp: sum(int(r["attempts"]) for r in CB if r["model"] == m and
 SOL_E1, SOL_E2 = _cost("gpt_sol", "E1"), _cost("gpt_sol", "E2")
 SOL_FB = 12.60   # e1_fullbudget_gpt_sol.jsonl, from reported token usage at list prices
 SOL_E2_FIRST = 39.00   # the first GPT-6 Sol MCP run (mcp/gpt_sol.jsonl), replaced by the third round
-HS_COST = sum(_cost(m, e) for m in CM for e in ("E1", "E2", "E3", "E3b")); HS_RUNS = sum(_runs(m, e) for m in CM for e in ("E1", "E2", "E3", "E3b"))
-FABLE_COST, FABLE_RUNS = _cost("fable", "E1") + _cost("fable", "E2"), _runs("fable", "E1") + _runs("fable", "E2")
+_EXPS = ("E1", "E2", "E3", "E3b")
+# The first collection of the Claude Code runs and its checks (METHODOLOGY.md §18.6): 4,020 + 960 + 1,530 + 480 + 720 + 2,130 +
+# 5,153 runs at $144.56 + $113.95 + $181.71 + $264.07 + $55.83 + $271.96 + $327.54 list, plus the 600 check runs in skills/checks/
+FIRST_RUNS = 4020 + 960 + 1530 + 480 + 720 + 2130 + 5153 + sum(len(_jl("skills", "checks", f)) for f in os.listdir(os.path.join(B, "..", "skills", "checks")))
+FIRST_COST = 144.56 + 113.95 + 181.71 + 264.07 + 55.83 + 271.96 + 327.54 + sum(r["cost"] for f in os.listdir(os.path.join(B, "..", "skills", "checks")) for r in _jl("skills", "checks", f))
+C2_COST = {m: sum(_cost(m, e) for e in _EXPS) for m in C3}; C2_RUNS = {m: sum(_runs(m, e) for e in _EXPS) for m in C3}
 _mcprow = lambda cls, lab, st: f'<tr{cls}><td>{lab}</td>' + "".join(f'<td class="n">{mcp_cell(m, st)}</td>' for m in T4) + "</tr>"
 T_MCP = ('<div class="wrap"><table>\n<tr><th>Tools installed</th>' + "".join(f'<th class="n">{MNAME[m]}</th>' for m in T4) + "</tr>\n"
          + "\n".join([_mcprow(' class="row-good"', "Target alone", "mcp_alone"), _mcprow("", "20", "mcp_pack20"),
@@ -185,6 +254,30 @@ T_MCP = ('<div class="wrap"><table>\n<tr><th>Tools installed</th>' + "".join(f'<
 _r = {m: E2P[(m, "mcp_alone", "mcp_crowdall", "nonbrowser15")] for m in CM}
 _inc = {m: float(_r[m]["skill_lo"]) < 0 < float(_r[m]["skill_hi"]) for m in CM}
 _ci2 = lambda m: f'{m.capitalize()} ({CIP(_r[m]["skill_lo"], _r[m]["skill_hi"])} pp)'
+def _mixrow(label, cells, bold=False):
+    c = "".join(f'<td class="n">{"<b>" + v + "</b>" if bold and v != "—" else v}</td>' for v in cells)
+    return f"<tr><td>{'<b>' + label + '</b>' if bold else label}</td>{c}</tr>\n"
+def _T_MIX():
+    ec = lambda m, se, st: P(EC[(m, se, st)]["rate"]) + "%"
+    sk, tl = "skill requests", "single-step tool requests"
+    h = ('<div class="wrap"><table>\n<tr><th>Installed</th>' + "".join(f'<th class="n">Skill picked, {MNAME[m]}</th>' for m in CM)
+         + "".join(f'<th class="n">Tool picked, {MNAME[m]}</th>' for m in CM) + '</tr>\n')
+    dash = ["—"] * len(CM)
+    r = _mixrow("Only the target", [ec(m, sk, "single component") for m in CM] + [ec(m, tl, "single component") for m in CM])
+    r += _mixrow("100 skills + 437 tools", [ec(m, sk, "mixed_smaller") for m in CM] + [ec(m, tl, "mixed_smaller") for m in CM], True)
+    r += _mixrow("220 skills, no tools (Result 1)", [E1R(m, "crowd200") + "%" for m in CM] + dash)
+    r += _mixrow("400 skills + 791 tools", [ec(m, sk, "mixed_larger") for m in CM] + [ec(m, tl, "mixed_larger") for m in CM], True)
+    r += _mixrow("1,020 skills, no tools (Result 1)", [E1R(m, "crowd1000") + "%" for m in CM] + dash)
+    r += _mixrow("791 tools, no skills (Result 3)", dash + [NB(m, "mcp_crowdall") + "%" for m in CM])
+    return h + r + "</table></div>"
+T_MIX = _T_MIX()
+_smx = {m: [r for r in _jl("mcp", f"{m}_c2_skillmix.jsonl") if r["env"].startswith("mixed")] for m in CM}
+_e1t = {t for t, *_ in SK20}
+MIX20 = {(m, e): P(sum(r["hit_strict"] for r in _smx[m] if r["env"] == e and r["target"] in _e1t) / sum(1 for r in _smx[m] if r["env"] == e and r["target"] in _e1t)) for m in CM for e in ("mixed_typical", "mixed_heavy")}
+MIX20_A = LIST(MIX20[(m, "mixed_typical")] + "%" for m in CM); MIX20_B = LIST(MIX20[(m, "mixed_heavy")] + "%" for m in CM)
+_mm = [r for m in CM for r in _smx[m] if not r["hit_strict"]]
+MIXMISS = dict(n=len(_mm), mcp=sum(any(u.startswith("mcp:") for u in r["used"]) for r in _mm), builtin=sum(bool(r["used"]) and all(u.startswith("builtin:") for u in r["used"]) for r in _mm))
+assert MIXMISS["mcp"] < 0.15 * MIXMISS["n"] and MIXMISS["builtin"] > 0.6 * MIXMISS["n"], MIXMISS
 ROBUST_MCP = ("For MCP tools, the two-stage CI from alone to 791 tools excludes zero for both models: " + " and ".join(_ci2(m) for m in CM) + "." if not any(_inc.values())
               else "For MCP tools, the two-stage CI from alone to 791 tools includes zero for " + " and ".join(_ci2(m) for m in CM if _inc[m])
               + ("" if all(_inc.values()) else ", but not for " + " and ".join(_ci2(m) for m in CM if not _inc[m])) + ".")
@@ -200,11 +293,20 @@ FLAT_CI = max(abs(round(100 * float(r[k]))) for r in _f for k in ("req_lo", "req
 # What the model saw: the captured skill listings (listing/capture.py, listing/analyze_listing.py)
 LD = os.path.join(B, "..", "listing")
 LS = {(r["harness"], r["setup"]): r for r in csv.DictReader(open(os.path.join(LD, "summary.csv")))}
+CCL = "claude-c2-end"   # Claude Code listings captured at the end of the second collection (identical before and after its skills runs)
+for _st in ("pack20", "crowd200", "crowd1000"):
+    assert all(LS[(h, _st)][k] == LS[(CCL, _st)][k] for h in ("claude-c2-before-e1", "claude-c2-after-e1") for k in ("entries", "entries_with_description", "targets_with_description_names")), _st
 LT = list(csv.DictReader(open(os.path.join(LD, "targets.csv"))))
 _cx200 = sorted(int(r["desc_chars_shown"]) for r in LT if r["harness"] == "codex" and r["setup"] == "crowd200")
 CX200_CHARS = round(_cx200[len(_cx200) // 2], -1)                       # median description length Codex kept at ~220 skills
-CC_CAP = round(max(int(LS[("claude", s)]["listing_chars"]) for s in ("crowd200", "crowd1000")), -3)
+CC_CAP = round(max(int(LS[(CCL, s)]["listing_chars"]) for s in ("crowd200", "crowd1000")), -3)
+# Appendix B: description text per repo (survey/weight.json), against the listing budgets
+_sv = json.load(open(os.path.join(B, "..", "survey", "weight.json")))["repos"]
+SV_N = len(_sv); SV_OVER30 = sum(r["listing_chars"] > CC_CAP for r in _sv.values()); SV_OVER8 = sum(r["listing_chars"] > 8000 for r in _sv.values())
+SV_MAX = max(r["listing_chars"] for r in _sv.values()); SV_ANTH = _sv["anthropics_skills"]["listing_chars"]
+assert SV_N == 42 and 8000 < SV_ANTH < CC_CAP
 CX1K = LS[("codex", "crowd1000")]; CX1K_NAMES = CX1K["targets_listed_names"].split()
+CX_OWN = 4   # Codex's own skills among the listed entries (listing/README.md)
 _gpt = {r["target"]: r for r in rdv("e1_per_target.csv") if r["model"] == "gpt"}
 GPT1K_HITS = sum(int(r["crowd1000"].split("/")[0]) for r in _gpt.values())
 GPT1K_LISTED_HITS = sum(int(_gpt[t]["crowd1000"].split("/")[0]) for t in CX1K_NAMES)
@@ -212,68 +314,79 @@ _sol = {r["target"]: r for r in rdv("e1_per_target.csv") if r["model"] == "gpt_s
 SOL1K_HITS = sum(int(r["crowd1000"].split("/")[0]) for r in _sol.values())
 SOL1K_LISTED_HITS = sum(int(_sol[t]["crowd1000"].split("/")[0]) for t in CX1K_NAMES)
 _n = lambda x: f"{int(x):,}"
-SEO_CHARS = next(r["desc_chars_installed"] for r in LT if r["target"] == "seo-audit")
 _pt = {(r["model"], r["target"]): r for r in rdv("e1_per_target.csv")}
-SEO = lambda m, st: _pt[(m, "seo-audit")][st].replace("/", " of ")
-_fb = [json.loads(l) for l in open(os.path.join(B, "..", "skills", "fable.jsonl"))]
-SEO_FABLE_ALT = sorted({x.split(":")[-1] for r in _fb if r["target"] == "seo-audit" and r["cond"] == "crowd1000" and not r["hit"] for x in r.get("fired", [])})
+PT = lambda m, t, st: _pt[(m, t)][st].replace("/", " of ")
+EX = "frontend-design"   # the example in "One skill, three listings": no description at 1,020 skills in Claude Code, not listed by Codex
+_lt = {(r["harness"], r["setup"], r["target"]): r for r in LT}
+assert _lt[(CCL, "crowd1000", EX)]["desc_chars_shown"] == "0" and _lt[(CCL, "pack20", EX)]["desc_chars_shown"] != "0" and _lt[("codex", "crowd1000", EX)]["listed"] == "0"
+_names1k = os.listdir(os.path.join(B, "..", "envs", "crowd1000", ".claude", "skills")) if os.path.isdir(os.path.join(B, "..", "envs", "crowd1000")) else None
+EX_LOOKALIKES = 31 if _names1k is None else sum(1 for n in _names1k if n != EX and ({"frontend", "design"} & set(n.split("-"))))   # other names with "frontend" or "design" (31; envs/ is not in the repo)
+SEO_LOOKALIKES = 16 if _names1k is None else sum(1 for n in _names1k if n != "seo-audit" and "seo" in n.split("-"))
+assert EX_LOOKALIKES == 31 and SEO_LOOKALIKES == 16
+SEO_DESC_KEPT = int(_lt[(CCL, "crowd1000", "seo-audit")]["desc_chars_shown"]) > 0; assert SEO_DESC_KEPT
 T_SEEN = f"""<div class="wrap"><table>
 <thead><tr><th>Setup</th><th>What the model saw</th><th>Picked</th></tr></thead><tbody>
-<tr class="row-good"><td>20 skills</td><td><code>seo-audit: When the user wants to audit or diagnose SEO…</code></td><td>Sonnet: {SEO("sonnet", "pack20")}</td></tr>
-<tr class="row-bad"><td>1,020 skills, Claude Code</td><td><code>seo-audit</code></td><td>Sonnet: {SEO("sonnet", "crowd1000")}</td></tr>
-<tr class="row-bad"><td>1,020 skills, Codex</td><td>nothing</td><td>GPT-6 Astra: {SEO("gpt", "crowd1000")}</td></tr>
+<tr class="row-good"><td>20 skills</td><td><code>{EX}: Guidance for distinctive, intentional visual design when building new UI…</code></td><td>Sonnet: {PT("sonnet", EX, "pack20")}</td></tr>
+<tr class="row-bad"><td>1,020 skills, Claude Code</td><td><code>{EX}</code></td><td>Sonnet: {PT("sonnet", EX, "crowd1000")}</td></tr>
+<tr class="row-bad"><td>1,020 skills, Codex</td><td>nothing</td><td>GPT-6 Astra: {PT("gpt", EX, "crowd1000")}</td></tr>
 </tbody></table></div>"""
 # The listing budget raised to its limit (e1_fullbudget_*.jsonl: 120 requests at 1,020 skills per model; captures in listing/)
 def _fb(m):
-    rs = [json.loads(l) for l in open(os.path.join(B, "..", "skills", f"e1_fullbudget_{m}.jsonl"))]; rs = [r for r in rs if not r.get("error")]
+    rs = [json.loads(l) for l in open(os.path.join(B, "..", "skills", f"e1_fullbudget_{m}.jsonl" if m == "gpt_sol" else f"e1_fullbudget_{m}_c2.jsonl"))]; rs = [r for r in rs if not r.get("error")]
     return rs
-FB = {m: _fb(m) for m in ("haiku", "sonnet", "fable", "gpt_sol")}
+FB = {m: _fb(m) for m in ("haiku", "sonnet", "opus", "fable", "gpt_sol")}
 FBR = lambda m: f'{round(100 * sum(r["hit"] for r in FB[m]) / len(FB[m]))}%'
+_FBG = {m: round(100 * sum(r["hit"] for r in FB[m]) / len(FB[m])) - int(P(E1[(m, "crowd1000")]["rate"])) for m in C3}
+assert all(g > 0 for g in _FBG.values()), _FBG
+FB_GAIN = f"{min(_FBG.values())} to {max(_FBG.values())} points" if min(_FBG.values()) != max(_FBG.values()) else f"{min(_FBG.values())} points"
 FB_CX_LISTED = ["animate", "caveman", "copywriting", "diagnosing-bugs", "docx", "frontend-design", "grill-me", "humanizer", "json-canvas"]   # targets Codex lists at 10,000 tokens (capture)
 _fbl = [r for r in FB["gpt_sol"] if r["target"] in FB_CX_LISTED]; _fbn = [r for r in FB["gpt_sol"] if r["target"] not in FB_CX_LISTED]
 FB_SOL_LISTED = f'{sum(r["hit"] for r in _fbl)} of {len(_fbl)}'; FB_SOL_UNLISTED = f'{sum(r["hit"] for r in _fbn)} of {len(_fbn)}'
 _cost1 = lambda rs: sum(r["cost"] for r in rs) / len(rs)
 def _basecost(m):
-    rs = [json.loads(l) for l in open(os.path.join(B, "..", "skills", f"{m}.jsonl"))]; rs = [r for r in rs if r["cond"] == "crowd1000" and r.get("cost")]
+    rs = [json.loads(l) for l in open(os.path.join(B, "..", "skills", f"{m}_c2.jsonl"))]; rs = [r for r in rs if r["cond"] == "crowd1000" and r.get("cost")]
     return _cost1(rs)
 FB_CX_LAST = "maxia"   # last installed skill in the captured listing at the maximum budget
-FB_COST = {m: (_basecost(m), _cost1(FB[m])) for m in ("sonnet", "fable")}
+FB_COST = {m: (_basecost(m), _cost1(FB[m])) for m in C3}
+_rb = LS[("claude-c2-raised-budget", "crowd1000")]; assert _rb["entries"] == _rb["entries_with_description"]
+RB_CHARS = round(int(_rb["listing_chars"]), -3)
+assert LS[(CCL, "mixed_typical")]["targets_with_description"] == LS[(CCL, "mixed_heavy")]["targets_with_description"] == LS[(CCL, "crowd200")]["targets_with_description"] == "20"
+assert int(LS[(CCL, "crowd1000")]["targets_with_description"]) < 10
+assert all(int(P(EC[(m, "skill requests", "mixed_larger")]["rate"])) > int(E1R(m, "crowd1000")) + 15 for m in ("sonnet", "opus"))   # "much better than with 1,020 skills"
 _fbrow = lambda m: f'<td class="n">{E1R(m, "crowd1000")}% → <b>{FBR(m)}</b></td>'
 T_BUDGET = f"""<div class="wrap"><table>
 <thead><tr><th></th><th>Claude Code</th><th>Codex</th></tr></thead><tbody>
 <tr><td>Default budget for the skill listing</td><td>1% of the context window</td><td>2% of the context window</td></tr>
 <tr><td>Setting that raises it</td><td><code>skillListingBudgetFraction</code> in settings, or the <code>SLASH_COMMAND_TOOL_CHAR_BUDGET</code> environment variable</td><td><code>skills.max_context_tokens</code> in <code>config.toml</code></td></tr>
 <tr><td>How far it goes</td><td>up to the whole context window</td><td>10,000 tokens at most</td></tr>
-<tr><td>Listing at 1,020 skills, default</td><td>{_n(LS[("claude", "crowd1000")]["entries"])} names, {LS[("claude", "crowd1000")]["entries_with_description"]} with a description</td><td>{CX1K["entries"]} names, no descriptions, {CX1K["targets_listed"]} of the 20 targets</td></tr>
-<tr class="row-good"><td>Listing at 1,020 skills, setting raised</td><td>all {_n(LS[("claude", "crowd1000")]["entries"])} with a description, about 184,000 characters in every request</td><td>618 names, still no descriptions, 9 of the 20 targets</td></tr>
-<tr class="row-warn"><td>Designated skill picked at 1,020 skills, default → raised</td><td>Haiku {E1R("haiku", "crowd1000")}% → <b>{FBR("haiku")}</b><br>Sonnet {E1R("sonnet", "crowd1000")}% → <b>{FBR("sonnet")}</b><br>Fable {E1R("fable", "crowd1000")}% → <b>{FBR("fable")}</b></td><td>GPT-6 Sol {E1R("gpt_sol", "crowd1000")}% → <b>{FBR("gpt_sol")}</b></td></tr>
+<tr><td>Listing at 1,020 skills, default</td><td>{_n(LS[(CCL, "crowd1000")]["entries"])} names, {LS[(CCL, "crowd1000")]["entries_with_description"]} with a description</td><td>{CX1K["entries"]} names, no descriptions, {CX1K["targets_listed"]} of the 20 targets</td></tr>
+<tr class="row-good"><td>Listing at 1,020 skills, setting raised</td><td>all {_n(LS[(CCL, "crowd1000")]["entries"])} with a description, about {RB_CHARS:,} characters in every request</td><td>618 names, still no descriptions, 9 of the 20 targets</td></tr>
+<tr class="row-warn"><td>Designated skill picked at 1,020 skills, default → raised</td><td>Haiku {E1R("haiku", "crowd1000")}% → <b>{FBR("haiku")}</b><br>Sonnet {E1R("sonnet", "crowd1000")}% → <b>{FBR("sonnet")}</b><br>Opus {E1R("opus", "crowd1000")}% → <b>{FBR("opus")}</b><br>Fable {E1R("fable", "crowd1000")}% → <b>{FBR("fable")}</b></td><td>GPT-6 Sol {E1R("gpt_sol", "crowd1000")}% → <b>{FBR("gpt_sol")}</b></td></tr>
 </tbody></table></div>"""
 T_LISTING = f"""<div class="wrap"><table>
 <tr><th>Setup</th><th>Claude Code</th><th>Codex</th></tr>
 <tr><td>Alone</td><td>the target, with its full description</td><td>the target, with its full description</td></tr>
-<tr><td>20 skills</td><td>all {LS[("claude", "pack20")]["entries"]} entries, full descriptions</td><td>all {LS[("codex", "pack20")]["entries"]} entries, full descriptions</td></tr>
-<tr class="row-warn"><td>~220 skills</td><td>{LS[("claude", "crowd200")]["entries"]} names, only {LS[("claude", "crowd200")]["entries_with_description"]} with a description</td><td>all {LS[("codex", "crowd200")]["entries"]}, each description cut to about {CX200_CHARS} characters</td></tr>
-<tr class="row-bad"><td>1,020 skills</td><td>{_n(LS[("claude", "crowd1000")]["entries"])} names, only {LS[("claude", "crowd1000")]["entries_with_description"]} with a description</td><td>only {CX1K["entries"]} entries, in alphabetical order, names only: {CX1K["targets_listed"]} of the 20 targets</td></tr>
+<tr><td>20 skills</td><td>all {LS[(CCL, "pack20")]["entries"]} entries, full descriptions</td><td>all {LS[("codex", "pack20")]["entries"]} entries, full descriptions</td></tr>
+<tr class="row-warn"><td>~220 skills</td><td>{LS[(CCL, "crowd200")]["entries"]} names, only {LS[(CCL, "crowd200")]["entries_with_description"]} with a description</td><td>all {LS[("codex", "crowd200")]["entries"]}, each description cut to about {CX200_CHARS} characters</td></tr>
+<tr class="row-bad"><td>1,020 skills</td><td>{_n(LS[(CCL, "crowd1000")]["entries"])} names, only {LS[(CCL, "crowd1000")]["entries_with_description"]} with a description</td><td>only {CX1K["entries"]} entries, in alphabetical order, names only: {CX1K["targets_listed"]} of the 20 targets</td></tr>
 </table></div>"""
 T_TODO = f"""<div class="wrap"><table>
 <tr><th>What I observed</th><th>How sure</th><th>What to do</th></tr>
-<tr><td>Selection of the designated skill fell as more skills were installed, starting at 20</td><td>Measured; 95% CIs exclude zero from 20 skills on for Haiku and Sonnet, at 1,020 for all five models; one sample of extra skills</td><td>Enable fewer skills per project</td></tr>
-<tr><td>Past a few hundred skills, the listing was cut: Codex dropped skills alphabetically, Claude Code kept mostly names</td><td>Captured after the study with the same versions; no model called</td><td>Check what the model can see before rewriting descriptions</td></tr>
-<tr><td>Single-step MCP tool selection held from 220 to 791 tools, in Claude Code and in Codex</td><td>Measured: no change, paired 95% CIs within ±{FLAT_CI} points; search not isolated</td><td>Prefer search over a full listing where you can</td></tr>
+<tr><td>Selection of the designated skill fell as more skills were installed, starting at 20</td><td>Measured; 95% CIs exclude zero from 20 skills on for Haiku, Sonnet and Opus, at 1,020 for all six models; one sample of extra skills</td><td>Enable fewer skills per project</td></tr>
+<tr><td>Past a few hundred skills, the listing was cut: Codex dropped skills alphabetically, Claude Code kept mostly names</td><td>Captured during the runs; no model called</td><td>Check what the model can see before rewriting descriptions</td></tr>
+<tr><td>Single-step MCP tool selection held from 220 to 791 tools, in Claude Code and in Codex</td><td>Measured: small changes, paired 95% CIs within ±{FLAT_CI} points; search not isolated</td><td>Prefer search over a full listing where you can</td></tr>
 </table></div>"""
 T_COST = f"""<div class="wrap"><table>
 <tr><th>Item</th><th class="n">Runs</th><th class="n">Cost</th></tr>
 <tr><td>GPT-6 Astra, skills experiment (OpenAI API)</td><td class="n">480</td><td class="n">$119.13</td></tr>
-<tr><td>GPT-6 Astra, partial MCP run with my first setup, not in these results (OpenAI API)</td><td class="n">170</td><td class="n">$52.60</td></tr>
 <tr><td>GPT-6 Sol, skills experiment (OpenAI API)</td><td class="n">480</td><td class="n">${SOL_E1:.2f}</td></tr>
 <tr><td>GPT-6 Sol, MCP experiment (OpenAI API)</td><td class="n">480</td><td class="n">${SOL_E2:.2f}</td></tr>
-<tr><td>GPT-6 Sol, first MCP run, discarded (OpenAI API)</td><td class="n">480</td><td class="n">${SOL_E2_FIRST:.2f}</td></tr>
 <tr><td>GPT-6 Sol, 1,020 skills with the maximum listing budget (OpenAI API)</td><td class="n">120</td><td class="n">${SOL_FB:.2f}</td></tr>
+<tr><td>GPT-6 runs not in these results: earlier attempts (OpenAI API)</td><td class="n">{170 + 480}</td><td class="n">${52.60 + SOL_E2_FIRST:.2f}</td></tr>
 <tr><td><b>Calculated API fees</b></td><td class="n">2,210</td><td class="n"><b>${171.73 + SOL_E1 + SOL_E2 + SOL_E2_FIRST + SOL_FB:.2f}</b></td></tr>
-<tr><td>Claude Haiku and Sonnet in Claude Code, the runs in these results (my Claude subscription, API list price for reference)</td><td class="n">{HS_RUNS:,}</td><td class="n">$0 extra (${HS_COST:.2f} list)</td></tr>
-<tr><td>Claude Fable 5.2 in Claude Code (same subscription)</td><td class="n">{FABLE_RUNS:,}</td><td class="n">$0 extra (${FABLE_COST:.2f} list)</td></tr>
-<tr><td>Haiku, Sonnet and Fable at 1,020 skills with the full listing budget (same subscription)</td><td class="n">360</td><td class="n">$0 extra (${sum(r["cost"] for m in ("haiku", "sonnet", "fable") for r in FB[m]):.2f} list)</td></tr>
-<tr><td>Claude Code runs I discarded: two earlier rounds of MCP and mixed runs, a rerun I stopped, and 18 skill runs I repeated (same subscription)</td><td class="n">{3233 + 1920:,}</td><td class="n">$0 extra (${149.64 + 177.90:.2f} list)</td></tr>
+<tr><td>Claude Code, the runs in these results: Haiku, Sonnet, Opus 5.5 and Fable 5.2 (my Claude subscription, API list price for reference)</td><td class="n">{sum(C2_RUNS.values()):,}</td><td class="n">$0 extra (${sum(C2_COST.values()):.2f} list)</td></tr>
+<tr><td>Claude Code, the four models at 1,020 skills with the full listing budget (same subscription)</td><td class="n">{sum(len(FB[m]) for m in C3):,}</td><td class="n">$0 extra (${sum(r["cost"] for m in C3 for r in FB[m]):.2f} list)</td></tr>
+<tr><td>Claude Code, runs not in these results: earlier attempts and setup checks (same subscription)</td><td class="n">{FIRST_RUNS:,}</td><td class="n">$0 extra (${FIRST_COST:,.2f} list)</td></tr>
 </table></div>"""
 _sk = [E3P[(m, f"skill: single-skill baseline -> {st}")]["diff"] for m in CM for st in ("mixed_smaller", "mixed_larger")]
 _tl = [E3P[(m, f"tool nonbrowser: mcp_alone -> {st}")]["diff"] for m in CM for st in ("mixed_smaller", "mixed_larger")]
@@ -291,7 +404,7 @@ body = f"""
 <article>
 <figure class="hero">{fig["fig_hero"]}</figure>
 <h1>A Closet Full of Skills and Nothing to Wear: The More Skills You Install, the Less Often Your Agent Picks the Right One (MCP Tools Hold Up Better)</h1>
-<div class="byline">December 1, 2026</div>
+<div class="byline">December 2026</div>
 <p class="dek" data-desc="I installed up to 1,000 skills and ~800 MCP tools in Claude Code and Codex. The skill each request was written for went from being picked {RNG(E1[(m, "alone")]["rate"] for m in ALLM)}% of the time to {RNG(E1[(m, "crowd1000")]["rate"] for m in ALLM)}%, depending on the model. In Claude Code, single-step MCP tool selection fell much less, from {RNG(E2[(m, "mcp_alone")]["nonbrowser_rate"] for m in C3)}% to {RNG(E2[(m, "mcp_crowdall")]["nonbrowser_rate"] for m in C3)}%, and held steady from ~200 to ~800 tools.">I installed up to 1,000 skills and ~800 MCP tools in Claude Code and Codex, and measured how often the agent still picked the one each request was written for.</p>
 
 <div class="repobox">
@@ -303,9 +416,9 @@ body = f"""
 <p class="tldr">Apparently, installing a skill doesn’t mean your agent will use it. I wanted to see how bad it gets, so I sent 120 natural requests to Claude Code and Codex, each written for one skill, and kept installing more and more skills. Here is what I found:</p>
 <ol>
 <li><b>Skills fade.</b> Alone, the skill was picked in {RNG(E1[(m, "alone")]["rate"] for m in ALLM)}% of runs. Among 1,000 others, in {RNG(E1[(m, "crowd1000")]["rate"] for m in ALLM if m != "fable")}%, and in {E1R("fable", "crowd1000")}% for the strongest model. {SEE("result-1", "Result 1")}</li>
-<li><b>For smaller models, just 20 is enough.</b> This one surprised me: among 20 unrelated skills, Haiku fell from {E1R("haiku", "alone")}% to {E1R("haiku", "pack20")}% and Sonnet from {E1R("sonnet", "alone")}% to {E1R("sonnet", "pack20")}%! {SEE("result-1", "Result 1")}</li>
-<li><b>Past a few hundred skills, the harness quietly cuts the listing.</b> Of 1,020 skills, Codex listed {CX1K["entries"]}, alphabetically. Claude Code kept every name but only {LS[("claude", "crowd1000")]["entries_with_description"]} descriptions. Both harnesses have a setting that raises the cap, but it didn't help much and won back only about ten points. {SEE("result-2", "Result 2")}</li>
-<li><b>A stronger model buys room, not immunity.</b> Fable 5.2 held at {E1R("fable", "crowd200")}% up to ~220 skills and fell only after the listing was cut. For a strong model, the harness explains more of the loss than the model’s own confusion. {SEE("result-2", "Result 2")}</li>
+<li><b>For most Claude models, just 20 is enough.</b> This one surprised me: among 20 unrelated skills, Haiku fell from {E1R("haiku", "alone")}% to {E1R("haiku", "pack20")}%, Sonnet from {E1R("sonnet", "alone")}% to {E1R("sonnet", "pack20")}%, and even Opus 5.5 from {E1R("opus", "alone")}% to {E1R("opus", "pack20")}%! Only Fable 5.2 barely moved, from {E1R("fable", "alone")}% to {E1R("fable", "pack20")}%. {SEE("result-1", "Result 1")}</li>
+<li><b>Past a few hundred skills, the harness quietly cuts the listing.</b> Of 1,020 skills, Codex listed the first {int(CX1K["entries"]) - CX_OWN}, alphabetically. Claude Code kept every name but only {LS[(CCL, "crowd1000")]["entries_with_description"]} descriptions. Both harnesses have a setting that raises the cap, but it didn't help much and won back only {FB_GAIN}. {SEE("result-2", "Result 2")}</li>
+<li><b>A bigger model helps, but none is safe.</b> At every size the order was Haiku, Sonnet, Opus, Fable. Still, even Fable 5.2 went {E1LINE("fable")} as the skills piled up. {SEE("result-1", "Result 1")}</li>
 <li><b>Most misses are no skill at all, not a wrong one.</b> The agent uses built-in tools or just writes the answer on its own, and nothing tells you: the answer looks plausible, which opens the door to good old hallucinations. {SEE("misses", "What the agent did instead")}</li>
 <li><b>MCP tools held up better.</b> {SUM_MCP} Not bad! {SEE("result-3", "Result 3")}</li>
 </ol>
@@ -319,11 +432,9 @@ body = f"""
 
 <p>It is a harder version of the <b>needle-in-a-haystack test</b>. The {A(L["niah"], "original")} hides one fact in a long document and asks for it. Here the needle is one skill among hundreds, and nobody asks for it: the model has to notice that the request <b>implicitly</b> asks for it. A few benchmarks study parts of this problem ({A(L["metatool"], "MetaTool")}, {A(L["longfunc"], "LongFuncEval")}, {A(L["wild"], "Liu et al.")}), but none shows the full picture of a real harness. What's new in this study:</p>
 <ul>
-<li><b>Real harnesses, not a bare model.</b> What the harness does before the model sees anything turned out to matter most.</li>
-<li><b>Real skills and tools:</b> 20 popular skills and 20 published MCP tools, among up to 1,000 real skills and 791 real tool definitions.</li>
+<li><b>Real harnesses, and what they actually sent.</b> I captured the listing each harness gave the model, and what the harness does before the model sees anything turned out to matter most.</li>
+<li><b>Real skills and MCP tools, side by side, then mixed:</b> 20 popular targets of each, hidden among up to 1,000 real skills or 791 real tool definitions.</li>
 <li><b>Requests that never name the skill</b>, sent unchanged to every setup.</li>
-<li><b>Skills and MCP tools side by side, then mixed</b>.</li>
-<li><b>What the model actually received:</b> I captured the listing each harness sent.</li>
 </ul>
 
 <h2>Why it matters</h2>
@@ -360,47 +471,50 @@ body = f"""
 {tab_("Example requests. Every target had six like these.", T_EXAMPLES)}
 <p>Each request ran in four setups:</p>
 <ol>
-<li><b>Alone:</b> only the target, plus what the harness ships (23 built-in skills in Claude Code, 5 in Codex).</li>
+<li><b>Alone:</b> only the target, plus what the harness ships ({CC_BUILTIN} built-in skills in Claude Code, 5 in Codex).</li>
 <li><b>20:</b> all 20 targets together.</li>
 <li><b>~220:</b> the 20 plus 200 from the crowd.</li>
 <li><b>All:</b> the 20 plus the whole crowd: 1,000 skills, or 771 tools.</li>
 </ol>
-<p>Five configurations ran them: Haiku, Sonnet, and Fable 5.2 in Claude Code (v2.1.328), and GPT-6 Astra and GPT-6 Sol (medium reasoning) in Codex CLI (v0.160.0). Fable and Astra are the top models of the two families, and Sol is Astra’s sibling at a fifth of the price. Each configuration is a model plus a harness, so a difference between Codex and Claude Code may be either, but a difference between two models inside one harness is the model.</p>
+<p>Six configurations ran them: Haiku, Sonnet, Opus 5.5 and Fable 5.2 in Claude Code (v{CC_VERSION}, at its default medium effort), and GPT-6 Astra and GPT-6 Sol (medium reasoning) in Codex CLI (v0.160.0). Fable and Astra are the top models of the two families, and Sol is Astra’s sibling at a fifth of the price.</p>
 <p>Four details matter for reading the numbers:</p>
 <ol>
 <li><b>Fake skill bodies.</b> Each skill keeps its real name and description, but its instructions are one line: “reply with one short sentence” (I only needed to know whether the skill was called). MCP tools keep their real definitions and answer every call with “Done.”</li>
-<li><b>Fresh, empty folders.</b> Every setup sees the same thing, and Claude Code’s per-folder memory cannot carry notes from one run to the next. I learned about that memory the hard way, and reran every affected run with a little less enthusiasm than the first time.</li>
-<li><b>Short observation window.</b> Claude Code was capped at 3 turns for skills and 8 for MCP tools. Codex has no turn cap.</li>
-<li><b>Scoring.</b> A hit is exactly the designated skill, or the designated tool or an equivalent one on another server. Other picks were rated later by a separate Claude session ({A(L["r_judge"], "prompt and rules")}).</li>
+<li><b>A fresh folder for every run, and a plain terminal.</b> The folder holds only the installed skills, and sits outside any git repository, so nothing carries over: no memory notes from earlier runs, no project instructions, no git history. Claude Code is started the way a terminal user starts it. Both matter: started from the Claude desktop app, Claude Code gets extra built-in skills and tools, and inside a git repository it shares memory notes between runs and tells the model about the repository.</li>
+<li><b>Short observation window.</b> Claude Code was capped at 3 turns for skill requests and 8 for tool requests. Codex has no turn cap.</li>
+<li><b>Scoring.</b> For skills, a hit is exactly the designated skill. For tools, it is the designated tool or one I listed beforehand as equivalent, such as another server’s tool for the same job. Result 3 gives both counts. Other picks were rated later by a separate Claude session ({A(L["r_judge"], "prompt and rules")}).</li>
 </ol>
-<p><b>How to read the numbers.</b> Each configuration got 120 skill requests and 120 tool requests. Brackets are 95% confidence intervals from resampling requests. What this setup cannot show is in <a href="#limitations-of-the-experiment">Limitations of the experiment</a>. See full details in the {A(L["r_meth"], "methodology")}.</p>
+<p><b>How to read the numbers.</b> Each configuration got 120 skill requests and 120 tool requests (GPT-6 Astra: the skill requests only). Brackets are 95% confidence intervals from resampling requests. The limits are in <a href="#limitations-of-the-experiment">Limitations</a>, and all details in the {A(L["r_meth"], "methodology")}.</p>
 
 <h2 id="result-1">Result 1: Skills fade</h2>
-{tab_("Share of requests where the agent picked the designated skill, with 95% CIs. Haiku, Sonnet, and Fable ran in Claude Code. GPT-6 Astra and GPT-6 Sol ran in Codex.", T_SKILLS)}
-{fig_("fig_skills", "The same numbers as a chart. GPT-6 Sol is the dashed line, almost on top of GPT-6 Astra. Sonnet: 360 runs per point, the others: 120. The x axis is not to scale.")}
-<p><b>For Haiku and Sonnet, the decline is already there at 20.</b> These are 20 skills about different things: PDFs, SEO, TDD, animation. Still, Haiku fell from {P(E1[("haiku", "alone")]["rate"])}% to {P(E1[("haiku", "pack20")]["rate"])}% and Sonnet from {P(E1[("sonnet", "alone")]["rate"])}% to {P(E1[("sonnet", "pack20")]["rate"])}%. I expected trouble at a bit higher number than <b>20</b>. See the skill-by-skill results in <a href="#appendix-e">Appendix E</a>.</p>
-<p><b>A stronger model holds longer.</b> I hoped a stronger model would fix it, and for a while it did. Fable stayed at ~99% up to ~220 skills, and only then gave way: {E1R("fable", "crowd1000")}% at 1,020. Still more than one request in four missed!</p>
+{tab_("Share of requests where the agent picked the designated skill, with 95% CIs. Haiku, Sonnet, Opus and Fable ran in Claude Code. GPT-6 Astra and GPT-6 Sol ran in Codex.", T_SKILLS)}
+{fig_("fig_skills", "The same numbers as a chart. GPT-6 Sol is the dashed line, almost on top of GPT-6 Astra. 120 runs per point. The x axis is not to scale.")}
+<p><b>For Haiku, Sonnet and Opus, the decline is already there at 20.</b> These are 20 skills about different things: PDFs, SEO, TDD, animation. Still, Haiku fell from {P(E1[("haiku", "alone")]["rate"])}% to {P(E1[("haiku", "pack20")]["rate"])}%, Sonnet from {P(E1[("sonnet", "alone")]["rate"])}% to {P(E1[("sonnet", "pack20")]["rate"])}%, and Opus from {E1R("opus", "alone")}% to {E1R("opus", "pack20")}%. I expected trouble at a bit higher number than <b>20</b>. See the skill-by-skill results in <a href="#appendix-e">Appendix E</a>.</p>
+<p><b>A stronger model helps at every size, but none is immune.</b> I hoped a stronger model would fix it. It helps: at every size the order is Haiku, Sonnet, Opus, Fable. Opus 5.5 went {E1LINE("opus")}, against Sonnet’s {E1LINE("sonnet")}, a gap that is clear of the noise only at ~220 skills. Fable 5.2 is far ahead of both and still loses: {E1LINE("fable")}. With 1,020 skills installed, the best model I tested missed almost one request in three!</p>
 <p><b>In Codex, the model made no difference.</b> I thought the cheaper model would do worse. It drew the same curve as GPT-6 Astra: {LIST(E1R("gpt_sol", st) + "%" for st in ("alone", "pack20", "crowd200", "crowd1000"))}, next to {LIST(E1R("gpt", st) + "%" for st in ("alone", "pack20", "crowd200", "crowd1000"))}.</p>
 
 <h3 id="misses">When the designated skill was not picked, what did the agent do instead?</h3>
 {fig_("fig_misses", "Outcomes with 1,020 skills. Hatched: the run hit Claude Code’s 3-turn limit. “No skill detected”: no <code>Skill</code> call in Claude Code, in Codex, no command naming a <code>SKILL.md</code> (reads of Codex’s own skills under <code>skills/.system/</code> are not detected).")}
 <p>I thought the model would pick wrong skills. What I found is that most misses were not a wrong skill: they were runs where <b>no skill was detected at all</b>: the agent used its built-in tools or simply answered as is.</p>
 <ul>
-<li><b>Haiku:</b> more than half of its no-skill runs (53 of 97) hit the 3-turn limit, so a longer window might have caught later picks.</li>
-<li><b>Sonnet:</b> two thirds of its misses (160 of 239) ended normally, with no skill.</li>
+<li><b>Haiku:</b> {MX("haiku")["none"]} of its {MX("haiku")["n"]} misses had no skill, and {MX("haiku")["tl"]} of those hit the 3-turn limit, so a longer window might have caught later picks.</li>
+<li><b>Sonnet:</b> {MX("sonnet")["done"]} of its {MX("sonnet")["n"]} misses ended normally, with no skill. Another {MX("sonnet")["tl"]} ran out of turns.</li>
+<li><b>Opus:</b> {MX("opus")["none"]} of its {MX("opus")["n"]} misses had no skill, and {MX("opus")["tl"]} of those hit the 3-turn limit, mostly after searching the folder for the files the request named.</li>
 <li><b>Fable:</b> {MF["none"]} of its {MF["n"]} misses had no skill, and {MF["alt"]} picked a different one. {MF["eq"]} of those were rated equivalent, which would make its rate {round(100 * (120 - MF["n"] + MF["eq"]) / 120)}%, not {E1R("fable", "crowd1000")}%.</li>
 <li><b>GPT-6 Astra and GPT-6 Sol:</b> about a quarter of their misses picked a different skill. Counting the ones rated equivalent ({MA["eq"]} and {MS["eq"]}) would make their rates {round(100 * (120 - MA["n"] + MA["eq"]) / 120)}% and {round(100 * (120 - MS["n"] + MS["eq"]) / 120)}%, not {E1R("gpt", "crowd1000")}% and {E1R("gpt_sol", "crowd1000")}%.</li>
 </ul>
+<p>Is the 3-turn limit to blame? Not much. In a separate check I gave Sonnet and Opus 8 turns at 1,020 skills. No run hit the limit any more, and the rate rose by only {CK_PTS["turns"]} points for both, a gain within noise.</p>
+<p>One more kind of miss is easy to overlook. Sometimes the agent found the skill’s file on disk and opened it with <code>Read</code> instead of loading the skill. Haiku did this in {READ_ALL["haiku"]} runs across the four setups, the other three models in {READ_ALL["sonnet"] + READ_ALL["opus"] + READ_ALL["fable"]} together. I count these as misses for Claude Code.</p>
 
 <h2 id="result-2">Result 2: What the model actually saw</h2>
 <p>At this point, I had a curve and no explanation. Was the listing cut, or did the model choose badly from a full one? So I pointed every skills setup at a stand-in server that records <b>what each harness actually sends</b>, with no model called ({A(L["r_listing"], "scripts and results")}).</p>
-{tab_("What the skill listing contained in each setup. Haiku, Sonnet and Fable received the same listing.", T_LISTING)}
+{tab_("What the skill listing contained in each setup. Claude Code listed the same entries and descriptions before and after the runs, whatever the model.", T_LISTING)}
 <p><b>At 20 skills, nothing was cut</b>, so the drop there is the model’s own choice. Everything after that is a different story: <b>the model was choosing from a listing that the harness had already cut.</b></p>
 
 <h3>One skill, three listings</h3>
-<p>This example made it clear what's going on. Take <code>seo-audit</code> and its six requests, such as “Audit the SEO of my site.”</p>
+<p>This example made it clear what's going on. Take <code>{EX}</code> and its six requests, such as “Build a landing page for my design studio. I don’t want it to look generic.”</p>
 {tab_("The same skill, the same requests. Only the listing changed.", T_SEEN)}
-<p>In Claude Code the skill became a bare name among 16 other names with “seo” in them, and in Codex it was never offered.</p>
+<p>In Claude Code the skill became a bare name among {EX_LOOKALIKES} other names built with the word “frontend” or “design”, and in Codex it was never offered.</p>
 
 <h3>Codex: first shorter list, then gone</h3>
 <ul>
@@ -410,8 +524,8 @@ body = f"""
 <p>Those three account for {GPT1K_LISTED_HITS} of GPT-6 Astra’s {GPT1K_HITS} hits at 1,020 skills and {SOL1K_LISTED_HITS} of GPT-6 Sol’s {SOL1K_HITS}. So <b>the Codex cliff is the alphabet</b>, not a model choosing badly. Well, if your skill is called <code>zebra-something</code>, I have bad news for you!</p>
 
 <h3 id="claude-cut">Claude Code: every name, few descriptions</h3>
-<p>Claude Code never drops a skill, but it drops descriptions. The listing stops growing at about {CC_CAP:,} characters, already at ~220 skills. At 1,020, only {LS[("claude", "crowd1000")]["entries_with_description"]} of {_n(LS[("claude", "crowd1000")]["entries"])} entries had a description, so the model mostly chooses from <b>bare names</b>. How much a model makes of a bare name is where the three differ: {E1R("haiku", "crowd1000")}% for Haiku, {E1R("sonnet", "crowd1000")}% for Sonnet, {E1R("fable", "crowd1000")}% for Fable.</p>
-<p><b>Which descriptions survive? The ones you have used.</b> I noticed that the few surviving descriptions were skills I had already used, and it was not a coincidence. Claude Code records how often and how recently you used each skill, across all your projects:</p>
+<p>Claude Code never drops a skill, but it drops descriptions. The listing stops growing at about {CC_CAP:,} characters, already at ~220 skills. At 1,020, only {LS[(CCL, "crowd1000")]["entries_with_description"]} of {_n(LS[(CCL, "crowd1000")]["entries"])} entries had a description, and only {LS[(CCL, "crowd1000")]["targets_with_description"]} of my 20 targets were among them. So the model mostly chooses from <b>bare names</b>. How much a model makes of a bare name is where they differ: {E1R("haiku", "crowd1000")}% for Haiku, {E1R("sonnet", "crowd1000")}% for Sonnet, {E1R("opus", "crowd1000")}% for Opus, {E1R("fable", "crowd1000")}% for Fable.</p>
+<p><b>Which descriptions survive? The ones you have used.</b> I noticed that the few surviving descriptions were skills I had already used, and it was not a coincidence. Claude Code records how often and how recently you used each skill, across all your projects. My runs had used the targets a lot by then, which is why {LS[(CCL, "crowd1000")]["targets_with_description"]} of them kept a description at 1,020 skills and all 20 did at ~220. In a separate capture I tried two other records:</p>
 <ul>
 <li><b>A clean record, 1,020 skills:</b> {("none" if LS[("claude-fresh", "crowd1000")]["targets_with_description"] == "0" else LS[("claude-fresh", "crowd1000")]["targets_with_description"])} of the 20 targets had a description.</li>
 <li><b>A record seeded with uses of <code>seo-audit</code> and <code>pdf</code>:</b> exactly those two got theirs back.</li>
@@ -421,8 +535,8 @@ body = f"""
 <p>Yes, both harnesses have a setting, so I ran the 1,020-skill setup again with the budget at its limit:</p>
 {tab_("The listing budget, the setting that raises it, and what raising it did at 1,020 skills (120 requests per model, listings captured with no model called).", T_BUDGET)}
 <ul>
-<li><b>In Claude Code, the full listing gave back about 10 points.</b> Not what I hoped for. Sonnet went from {E1R("sonnet", "crowd1000")}% to {FBR("sonnet")} and Fable from {E1R("fable", "crowd1000")}% to {FBR("fable")}, still far from their {E1R("sonnet", "alone")}% and {E1R("fable", "alone")}% with the skill alone. Haiku got worse. So the cut explains part of the loss, and <b>a thousand full descriptions are their own kind of haystack</b>.</li>
-<li><b>As you might guess, it is not free</b> (<a href="#appendix-d">Appendix D</a>). The descriptions travel with every request: at list prices, a Sonnet run went from ${FB_COST["sonnet"][0]:.2f} to ${FB_COST["sonnet"][1]:.2f}, and a Fable run 4x, from ${FB_COST["fable"][0]:.2f} to ${FB_COST["fable"][1]:.2f}.</li>
+<li><b>In Claude Code, the full listing gave back {FB_GAIN}.</b> Not what I hoped for. Haiku went from {E1R("haiku", "crowd1000")}% to {FBR("haiku")}, Sonnet from {E1R("sonnet", "crowd1000")}% to {FBR("sonnet")}, Opus from {E1R("opus", "crowd1000")}% to {FBR("opus")}, and Fable from {E1R("fable", "crowd1000")}% to {FBR("fable")}. All still far from their {LIST(E1R(m, "alone") + "%" for m in C3)} with the skill alone. So the cut explains part of the loss, and <b>a thousand full descriptions are their own kind of haystack</b>.</li>
+<li><b>As you might guess, it is not free</b> (<a href="#appendix-d">Appendix D</a>). The descriptions travel with every request: at list prices, a Sonnet run went from ${FB_COST["sonnet"][0]:.2f} to ${FB_COST["sonnet"][1]:.2f}, and a Fable run from ${FB_COST["fable"][0]:.2f} to ${FB_COST["fable"][1]:.2f}.</li>
 <li><b>In Codex, the maximum only moves the cliff.</b> The list runs about twice as far into the alphabet, to “{FB_CX_LAST}”, so 9 targets are offered instead of {CX1K["targets_listed"]}. GPT-6 Sol picked the right skill in {FB_SOL_LISTED} requests for those nine, and in {FB_SOL_UNLISTED} for the other eleven.</li>
 </ul>
 <p>One run per request, so read these as directions, not precise sizes.</p>
@@ -439,17 +553,22 @@ body = f"""
 <h2 id="result-3">Result 3: MCP tools hold up better</h2>
 <p>Then I repeated the design with 20 everyday MCP tools (each served from its real published definition) and expected the same collapse.</p>
 <p><b>To my surprise, the tools held up, in both harnesses.</b> With the target tool alone, the agent picked it for {LIST(NB(m, "mcp_alone") + "% (" + MNAME[m] + ")" for m in T4)} of the single-step requests. With all 791 tools installed, for {LIST(NB(m, "mcp_crowdall") + "%" for m in T4)}. Skills, remember, fell to {LIST(E1R(m, "crowd1000") + "%" for m in T4)}.</p>
-{fig_("fig_fade", "Skills (solid) against the 15 single-step MCP tool targets (dashed), with 95% CIs. Haiku, Sonnet and Fable ran in Claude Code, GPT-6 Sol in Codex. Different tasks and scoring rules, the x axis is not to scale.")}
-<p>What loss there was came at the first step, from one tool to twenty. After that the curve is flat: 571 more tools changed <b>nothing measurable</b>.</p>
+{fig_("fig_fade", "Skills (solid) against the 15 single-step MCP tool targets (dashed), with 95% CIs. Haiku, Sonnet, Opus and Fable ran in Claude Code, GPT-6 Sol in Codex. Different tasks and scoring rules, the x axis is not to scale.")}
+<p>The tools did lose a little. From the target alone to all 791 tools, the models lost {MCP_LOSS} points on these requests. With 1,020 skills, they lost {SK1K_LOSS} points. <b>Nothing like the collapse of skills.</b></p>
+<p><b>One caveat about scoring.</b> A tool hit counts the designated tool or an equivalent one, and with 791 tools installed there are many equivalents: the GitHub server’s newer tool for writing issues, a column chart for a bar chart. If I count only the exact designated tool, the rate with all 791 tools is {LIST(P(E2[(m, "mcp_crowdall")]["nonbrowser_exact_rate"]) + "%" for m in T4)}, so the drop from the tool alone is {EXACT_LOSS} points. For Claude Code that is a lower bound, because I stop a run at the first accepted call. On this stricter count tools still lost less than skills for every model, but for Fable only just: {_exd["fable"][0]} points against {_exd["fable"][1]}. For skills, equivalents are rarer: counting the skills rated equivalent adds at most {SK_EQ_MAX} points at 1,020 skills.</p>
 {tab_("Share of single-step tool requests where the agent called the designated tool (or an equivalent one), with 95% CIs.", T_MCP)}
-<p><b>Neither harness lists all the tools.</b> Both list MCP tools by name and have the model look a definition up (<code>ToolSearch</code> in Claude Code). That is the main difference from skills, where everything hangs on one listing (<a href="#why">why that matters</a>).</p>
+<p><b>Neither harness sends all the tool definitions.</b> Claude Code lists MCP tools by name and has the model look a definition up with <code>ToolSearch</code>. Codex goes further: its first request named no MCP tool at all, only a tool for searching them. That is the main difference from skills, where everything hangs on one listing (<a href="#why">why that matters</a>).</p>
 <p class="note">Five of the 20 tools need a first step, such as opening a page before a screenshot, and a tool for that exists only in the two larger setups. There the agent took both steps in {round(100 * BRW_ALL[0] / BRW_ALL[1])}% of requests ({BRW_ALL[0]} of {BRW_ALL[1]}). I keep these five out of the curve.</p>
 
 <h2 id="result-4">Result 4: Skills and tools together</h2>
-<p>Real applications have both, and I wondered whether mixing changes the picture. So I mixed them: 400 skills and all 791 tools in one setup, tested with Haiku and Sonnet.</p>
-{fig_("fig_mix", "Sonnet in Claude Code: the component installed alone, and in the mix of 400 skills and 791 tools. Tool requests: the 15 single-step targets. Whiskers: 95% CI.")}
-<p><b>It does not: the same pattern.</b> In the mix, Sonnet picked the designated skill in {P(EC[("sonnet", "skill requests", "mixed_larger")]["rate"])}% of requests and the designated tool in {P(EC[("sonnet", "single-step tool requests", "mixed_larger")]["rate"])}%. Haiku: {P(EC[("haiku", "skill requests", "mixed_larger")]["rate"])}% and {P(EC[("haiku", "single-step tool requests", "mixed_larger")]["rate"])}%. A smaller mix of 100 skills and 437 tools was already enough: {P(EC[("sonnet", "skill requests", "mixed_smaller")]["rate"])}% and {P(EC[("sonnet", "single-step tool requests", "mixed_smaller")]["rate"])}% for Sonnet.</p>
-<p>When the agent skipped the skill, it mostly <b>used only built-in tools</b>: “Merge invoice-jan.pdf and invoice-feb.pdf” became two <code>Glob</code> searches in the empty folder and “I couldn’t find the files”.</p>
+<p>Real agents have both skills and MCP tools. So the last question: <b>when both are installed, does one kind push the other out?</b></p>
+<p>The requests are the same kind as before: each is written for one skill or one tool. This time the agent had both kinds installed, in two sizes: <b>100 skills with 437 tools</b>, and <b>400 skills with all 791 tools</b>. Each result is compared with the same requests when only their target was installed, and with the closest setups from Results 1 and 3, which had only skills or only tools. Haiku, Sonnet and Opus ran this part.</p>
+{tab_("Share of requests where the agent picked the designated skill or tool. Rows marked “Result 1” and “Result 3” are the skills-only and tools-only setups, for comparison. Tool requests: the 15 single-step targets. Skill requests in the mixed rows: 25 targets, the 20 of Result 1 plus five from trending repos. On the 20 alone the mixed rates are {MIX20_A} and {MIX20_B}.", T_MIX)}
+<p><b>Tools held up about as well as on their own.</b> With 400 skills next to them, the designated tool was picked in {LIST(P(EC[(m, "single-step tool requests", "mixed_larger")]["rate"]) + "%" for m in CM)} of requests (Haiku, Sonnet, Opus), against {LIST(NB(m, "mcp_crowdall") + "%" for m in CM)} with the 791 tools only: a few points lower.</p>
+<p><b>Skills did not fall further.</b> With 100 skills and the tools, the designated skill was picked in {LIST(P(EC[(m, "skill requests", "mixed_smaller")]["rate"]) + "%" for m in CM)} of requests. With 400 skills and the tools, in {LIST(P(EC[(m, "skill requests", "mixed_larger")]["rate"]) + "%" for m in CM)}. Sonnet and Opus did much better here than with 1,020 skills and no tools, and Sonnet did about as well as with only 20.</p>
+<p><b>The listing explains it again.</b> In both mixed setups all 20 targets from Result 1 kept their descriptions ({LS[(CCL, "mixed_typical")]["entries_with_description"]} of {LS[(CCL, "mixed_typical")]["entries"]} entries had one in the smaller mix, {LS[(CCL, "mixed_heavy")]["entries_with_description"]} of {LS[(CCL, "mixed_heavy")]["entries"]} in the larger), because Claude Code keeps the descriptions of skills it has seen used, and my runs had used the targets many times. With 1,020 skills, only {LS[(CCL, "crowd1000")]["targets_with_description"]} of them did. So by what the model could read, the mixed setups are closer to the ~220-skill setup than their size suggests.</p>
+<p>So I can’t say the tools made skills worse, and I can’t say they helped. This setup differs in more than the tools: its extra skills came partly from popular repos, and it had five extra target skills from trending repos. Telling these apart needs a run with the same skills and no tools.</p>
+<p>When the agent skipped the skill, it rarely reached for an MCP tool instead ({MIXMISS["mcp"]} of {MIXMISS["n"]} misses). It mostly <b>used only built-in tools</b> ({MIXMISS["builtin"]} of {MIXMISS["n"]}): “Merge invoice-jan.pdf and invoice-feb.pdf” became two <code>Glob</code> searches in the folder and “I couldn’t find the files”.</p>
 
 <h2 id="why">Why do skills fade while tools hold up?</h2>
 {fig_("fig_forest", "Change from the target alone, in percentage points, with 95% CIs, model by model. Filled dots: skills, 120 requests. Hollow dots: single-step MCP tools, 90 requests. GPT-6 Astra ran the skills experiment only.")}
@@ -463,7 +582,7 @@ body = f"""
 
 <h2>What you can do about it</h2>
 <h3 id="trick-check">[Trick #1] Check what is actually exposed</h3>
-<p>In Claude Code, <code>/context</code> shows the size of your skill listing and {A(L["cc_skills"], "<code>/doctor</code> tells you whether descriptions are being dropped")}. Codex prints a warning when it goes over its budget. Since November 2026, {A(L["skills_mcp"], "MCP servers can ship skills too")}, so your listing can grow without you installing anything. This is the first thing I would check.</p>
+<p>In Claude Code, <code>/context</code> shows the size of your skill listing and {A(L["cc_skills"], "<code>/doctor</code> estimates what the listing costs and names its biggest contributors")}. When the listing overflows, Claude Code only writes a warning to its debug log (<code>claude --debug</code>). In my Codex runs I saw no warning at all. Since November 2026, {A(L["skills_mcp"], "MCP servers can ship skills too")}, so your listing can grow without you installing anything. This is the first thing I would check.</p>
 <h3 id="trick-budget">[Trick #2] Raise the listing budget, if you can afford it</h3>
 <ul>
 <li><b>Claude Code:</b> <code>skillListingBudgetFraction</code> in your settings (default <code>0.01</code>), or the environment variable <code>SLASH_COMMAND_TOOL_CHAR_BUDGET</code> in characters.</li>
@@ -475,15 +594,15 @@ body = f"""
 <h3 id="trick-naming">[Trick #4] Name skills so they survive a cut listing</h3>
 <p>When the listing is cut, the name is often all the model gets (<a href="#result-2">Result 2</a>). So the name has to do the description’s job.</p>
 <ul>
-<li><b>Name the action and the object.</b> <code>merge-pdfs</code> tells the model when to use it. <code>pdf-toolkit</code> or <code>helper</code> does not. In my sample, skills with concrete nouns and file types held up.</li>
-<li><b>Use a word nobody else uses.</b> At 1,020 skills, <code>seo-audit</code> was a bare name among 16 others with “seo” in them, and Sonnet picked it in 0 of 18 runs.</li>
+<li><b>Name the action and the object.</b> <code>merge-pdfs</code> tells the model when to use it. <code>pdf-toolkit</code> or <code>helper</code> does not. In my sample, names that say exactly what the skill makes (<code>json-canvas</code>, <code>pptx</code>, <code>xlsx</code>, <code>docx</code>) held up best, though <code>pdf</code> did not.</li>
+<li><b>Use a word nobody else uses.</b> At 1,020 skills, <code>seo-audit</code> sat among {SEO_LOOKALIKES} other names with “seo” in them. It even kept its description, and Sonnet still picked it in {PT("sonnet", "seo-audit", "crowd1000")} runs.</li>
 <li><b>In Codex, the alphabet matters.</b> Past its budget, Codex lists skills alphabetically and drops the rest: at 1,020 skills it stopped at “developer-listening”. A skill that has to be found should not start with a z. This works around one harness’s cut, it is not a fix.</li>
 <li><b>Split fat skills into smaller, specific ones</b> (untested). A skill that does five things gets a vague name, and once the listing is cut, the name may be all the model sees. Each split adds an entry to the listing, so split only skills that really do different things.</li>
 </ul>
 <h3 id="trick-search">[Trick #5] Try other ways to discover and invoke (untested here)</h3>
 <ul>
 <li><b>Invoke required skills by name</b> (<code>/skill-name</code>) instead of hoping for a match.</li>
-<li><b>Use a router skill or a hook.</b> {A(L["spence"], "A hook that makes Claude evaluate skills before answering")} reached 84% activation in Scott Spence’s test, against 20% for a keyword hook. {A(L["uber"], "Uber")} keeps about 100 skills on by default and uses a <code>find-skills</code> skill to search the other 5,000.</li>
+<li><b>Use a router skill or a hook.</b> {A(L["spence"], "A hook that makes Claude evaluate skills before answering")} took skill activation from about 50% to 100% in {A(L["spence2"], "Scott Spence’s tests")} with Sonnet 4.5 (22 prompts, two runs). {A(L["uber"], "Uber")} keeps about 100 skills on by default and uses a <code>find-skills</code> skill to search the other 5,000.</li>
 <li><b>Search instead of listing.</b> In your own agent, use the Claude API’s {A(L["toolsearch"], "tool search tool")}, or embed the descriptions and retrieve the closest few.</li>
 </ul>
 
@@ -495,11 +614,15 @@ body = f"""
 <ul>
 <li><b>Selection, not quality.</b> A run without the skill can still produce a fine answer.</li>
 <li><b>Selected means the agent tried to load it.</b> I counted the first call that loads the skill: Claude Code’s <code>Skill</code> call, or a Codex command naming the skill’s <code>SKILL.md</code>. I did not check that the skill actually loaded.</li>
-<li><b>Listing captured afterward</b>, so the exact listing of each run is unknown.</li>
-<li><b>Few samples.</b> One random draw of extra skills and six LLM-written requests per target. The confidence intervals cover the choice of requests, not the draw of extra skills or the request wording.</li>
+<li><b>Reading the skill’s file is not a hit.</b> In Claude Code I count only a <code>Skill</code> call. An agent that opened the designated skill’s file with <code>Read</code> counts as a miss (Result 1), although in Codex that same act is how a skill gets loaded.</li>
+<li><b>Tool hits count equivalents</b>, skill hits do not. Result 3 gives the tool numbers both ways.</li>
+<li><b>The listing was captured around the runs</b>, not inside them: before, between and after, with no model called. The entries and the described skills were the same each time.</li>
+<li><b>The usage record is mine.</b> Past ~220 skills, Claude Code keeps descriptions for skills it has seen used, and my test runs had used the targets a lot. With a clean record fewer targets keep a description (Result 2), so a new user would likely see lower numbers at ~220 skills and above.</li>
+<li><b>The folder is not quite empty.</b> It holds the installed skill folders, so a file search can come across a skill’s file. The shell is turned off in Claude Code, while Codex has a read-only one.</li>
+<li><b>Few samples.</b> One run per request, one random draw of extra skills and six LLM-written requests per target. The confidence intervals cover the choice of requests, not the draw of extra skills or the request wording.</li>
 <li><b>Configurations, not models.</b> Models can be compared inside one harness, not across the two.</li>
-<li><b>The tool runs are a second attempt.</b> My first test server ended a run after its first call, and my first Codex setup blocked the calls. I repeated all tool runs with both fixed.</li>
-<li><b>Thinner data for Fable and Codex.</b> One run per request, no mixed setups, and GPT-6 Astra ran the skills experiment only.</li>
+<li><b>Default settings, and one way of starting the agent.</b> Claude Code ran at its default medium effort, started from a plain terminal. Both move the numbers. In separate checks at 20 skills, high effort raised Opus’s rate by {CK_PTS["effort"]} points, and starting Claude Code from the Claude desktop app, which adds 4 built-in skills and 3 tools, lowered it by {CK_PTS["env_opus"]} points (Sonnet’s by {CK_PTS["env_sonnet"]}). Expect different numbers in a different setup or Claude Code version.</li>
+<li><b>Thinner data for Fable and Codex.</b> Fable and the Codex models had no mixed setups, and GPT-6 Astra ran the skills experiment only.</li>
 </ul>
 <p>The {A(L["r_meth"], "full methodology")}, all data, and all scripts are in {A(L["repo"], "the GitHub repo")}.</p>
 
@@ -518,9 +641,9 @@ body = f"""
 <li><b>Few bundled tests.</b> Test or eval files for 2.6% of skills (177 of 6,908), and none at all in 64% of the repos (27 of 42). Tests can live elsewhere: {A(L["marketing"], "coreyhaines31/marketingskills")} ships evals for all 53 of its skills.</li>
 <li><b>Many repeated files.</b> 46% of the files (6,570 of 14,418) repeat another file’s content, mostly the same skill shipped once per packaging format. Structural problems (broken links, missing scripts, invalid names) were rare: 0–3% of skills each.</li>
 <li><b>Shared names.</b> 831 skill names appear in two or more repos. For 32% of them (270 of 831), at least two repos carry nearly identical descriptions, for example 18 of Anthropic’s 20 skills inside {A(L["davila7"], "davila7/claude-code-templates")}. A shared name is not always the same skill: <code>seo-audit</code> exists in five repos with five different descriptions.</li>
-<li><b>Size.</b> Installed whole, 38% of the repos (16 of 42) have more description text than Claude Code’s listing budget for a 200K window (about 8,000 characters). The largest is roughly 60 times over, and even Anthropic’s own 20 skills are slightly over, at about 9,700 characters.</li>
+<li><b>Size.</b> Claude Code’s listing budget is 1% of the context window: about {CC_CAP:,} characters for today’s models with a 1M window (what my runs got), and about 8,000 for a 200K window. Installed whole, {SV_OVER30} of the {SV_N} repos ({P(SV_OVER30 / SV_N)}%) have more description text than the larger budget, and {SV_OVER8} ({P(SV_OVER8 / SV_N)}%) more than the smaller. The largest is roughly {round(SV_MAX / CC_CAP)} times over the larger one. Anthropic’s own 20 skills, at about {round(SV_ANTH, -2):,} characters, fit a 1M window and are slightly over a 200K one.</li>
 </ul>
-{fig_("fig_weight", "Estimated size of the skill descriptions if you install each collection whole. The red line is roughly Claude Code’s listing budget for a 200K window.")}
+{fig_("fig_weight", "Estimated size of the skill descriptions if you install each collection whole. The red line is roughly Claude Code’s listing budget for a 1M window, the dotted red line the budget for a 200K window.")}
 <p><b>Overlapping collections.</b> Whether two copies of a skill are both exposed depends on how you install them. {A(L["cc_skills"], "Claude Code namespaces plugin skills")} as <code>/plugin-name:skill-name</code>, so both load. {A(L["codex_skills"], "Codex’s documentation")} says same-name skills are not merged. Copying folders by hand into one skills folder keeps one copy. I deduplicated names in my setups, so the experiment did not measure duplicates.</p>
 </details>
 
@@ -539,8 +662,8 @@ body = f"""
 </details>
 
 <details class="fold"><summary><h2 id="appendix-e">Appendix E: Which skills kept being selected</h2></summary>
-{fig_("fig_dumbbell", "Sonnet: each skill alone (hollow dot) and among 1,020 others (filled dot), 18 runs each, grouped by where it ends up. Each dot rests on 6 requests, so a difference of a few runs is not a ranking.")}
-<p><code>grill-me</code> went from 100% to 94%, <code>seo-audit</code> from 100% to <b>0%</b>. A skill held up if its description survived the cut (<code>grill-me</code>, <code>json-canvas</code>), or if its name says it all (<code>xlsx</code>, <code>pptx</code>, <code>docx</code>). It vanished if the model believes it can do the job without help: write copy, find a bug, audit SEO. Observations over 20 skills, not a test.</p>
+{fig_("fig_dumbbell", "Sonnet: each skill alone (hollow dot) and among 1,020 others (filled dot), 6 runs each, grouped by where it ends up. Each dot is 6 requests run once, so a difference of a run or two is not a ranking.")}
+<p><code>json-canvas</code> stayed at {PT("sonnet", "json-canvas", "crowd1000")}, <code>seo-audit</code> went from {PT("sonnet", "seo-audit", "alone")} to <b>{PT("sonnet", "seo-audit", "crowd1000")}</b>. A skill held up if its description survived the cut and nothing else looked like it (<code>grill-me</code>, <code>json-canvas</code>, <code>pptx</code>), or if its name says it all (<code>xlsx</code>, <code>docx</code>). It vanished if the model believes it can do the job without help: write copy, find a bug, audit SEO. Observations over 20 skills, not a test.</p>
 </details>
 
 <details class="fold"><summary><h2 id="references">References</h2></summary>
@@ -560,7 +683,7 @@ body = f"""
 <li>Anthropic: {A(L["toolsearch"], "Tool search tool")} · {A(L["advtool"], "Advanced tool use")}</li>
 <li>Reports about skills: {A(L["i81081"], "claude-code#81081")} · {A(L["i56710"], "#56710")} · {A(L["i64606"], "#64606")} · {A(L["i10768"], "#10768")} · {A(L["c19679"], "codex#19679")} · {A(L["r_cc"], "r/ClaudeCode")} · {A(L["r_hell"], "r/claudeskills")} · {A(L["fsck"], "Jesse Vincent")}</li>
 <li>Reports about MCP tools: {A(L["i6915"], "claude-code#6915")} · {A(L["i7328"], "#7328")} · {A(L["i37793"], "#37793")} · {A(L["i11364"], "#11364")} · {A(L["cursor40"], "Cursor forum 1")} · {A(L["cur79686"], "Cursor forum 2")} · {A(L["g21823"], "gemini-cli#21823")} · {A(L["r_mcp1"], "r/mcp 1")} · {A(L["r_mcp2"], "r/mcp 2")}</li>
-<li>{A(L["spence"], "Scott Spence: How to make Claude Code skills activate reliably")} · {A(L["seleznov"], "Ivan Seleznov: 650 trials")} · {A(L["crosley"], "Blake Crosley: The skills my agent could not see")}</li>
+<li>{A(L["spence"], "Scott Spence: How to make Claude Code skills activate reliably")} and {A(L["spence2"], "his later measurements")} · {A(L["romanov"], "Serhii Romanov: How to test Claude Code skill triggering across models")} · {A(L["seleznov"], "Ivan Seleznov: 650 trials")} · {A(L["crosley"], "Blake Crosley: The skills my agent could not see")}</li>
 <li>{A(L["contextbolt"], "ContextBolt: Too Many MCP Servers? What Each One Costs, Measured")}</li>
 <li>{A(L["uber"], "Uber Engineering: How Uber Evals 1 Million Agent Skill Invocations a Month")} (November 2026)</li>
 <li>{A(L["skills_mcp"], "Claude: MCP servers can now ship skills, run tasks, and more")} (2026)</li>

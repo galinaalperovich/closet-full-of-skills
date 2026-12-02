@@ -1,6 +1,10 @@
 # Skill and MCP tool selection under load: methodology
 
-All numbers below are produced by `python3 analysis/analyze.py`. The full generated tables are in `analysis/REPORT.md` and the CSVs in `analysis/derived/`. Data were collected on 20 and 22 November 2026 (§1.1). The skill listings the models received were captured on 24 November 2026, after the main runs (§10).
+> **Two collections. Read this first.**
+> The results in the post and the README come from the **second collection** of the Claude Code experiments (2 December 2026), described in **§18**, together with the Codex runs of November. `python3 analysis/analyze.py` produces those numbers (`analysis/REPORT.md`, `analysis/derived/`).
+> §1 to §17 document the **first collection** (20 November to 2 December 2026): its design, which the second collection kept, and its results, which the second collection replaced for Claude Code. Its numbers are produced by `python3 analysis/first_collection/analyze.py` (`analysis/first_collection/REPORT.md` and `derived/`). Where a figure in §9 to §14 predates round 3 of the tool runs (§15), that generated report is the reference. §18.1 says why the Claude Code runs were collected again.
+
+The design, measurement and statistics below apply to both collections unless §18 says otherwise. The first collection's data were gathered on 20 and 22 November 2026 (§1.1), with later additions (§14 to §17). Its skill listings were captured on 24 November 2026, after the main runs (§10).
 
 **Research question (exploratory):** in these model–harness configurations, how often is a designated skill, or an accepted MCP operation, selected within the observation window as the installed collection changes?
 
@@ -26,7 +30,7 @@ All paths are relative to the repository root.
 | 3 | Two constructed mixed scenarios, skills and MCP servers together (`mixed_smaller`, `mixed_larger`) | Done: Haiku, Sonnet (round 2). GPT not run | 1,080 |
 | 3b | Five skills from GitHub-trending repositories, installed alone | Done: Haiku, Sonnet. GPT not run | 60 |
 
-Two further configurations, Claude Fable 5.2 and GPT-6 Sol, ran Experiments 1 and 2 later (960 runs each). They are described in §14, and the sections before it describe the original three configurations unless they say otherwise.
+Two further configurations, Claude Fable 5.2 and GPT-6 Sol, ran Experiments 1 and 2 later (960 runs each), and Claude Opus 5.5 ran every Claude Code experiment on a newer Claude Code version (§17). They are described in §14, and the sections before it describe the original three configurations unless they say otherwise.
 
 **Round 3.** All tool runs (E2, and the tool requests of E3) were later repeated for Haiku, Sonnet, Fable 5.2 and GPT-6 Sol with a stub reply that does not end the run, and with the Codex setup corrected. `analyze.py`, the README and the post use round 3 for every tool result. It is described in §15; §9.2, the tool rows of §9.3, and §14.3–14.4 keep the earlier numbers for the record.
 
@@ -65,7 +69,7 @@ The systems differ in model, harness, tool affordances, budgets and permissions.
 | Claude Code | 2.1.328 | `--model haiku` (Claude Haiku 5.5), `--model sonnet` (Claude Sonnet 5.5) | Experimenter's Claude subscription | `.claude/skills/<name>/SKILL.md` in the working folder | **Invocation attempt:** a `Skill` tool call with that name. Loading success was not verified. MCP: a `mcp__<server>__<tool>` call. |
 | Codex CLI | 0.160.0 | `gpt-6-astra`, reasoning effort `medium` | E1 and the first 170 E2 runs: API key in a scratch `CODEX_HOME`. Five E2 runs: ChatGPT subscription with `--ignore-user-config` | `.agents/skills`, a symlink to the same folder | **Command proxy:** a completed `command_execution` whose command text matches `skills/<name>/SKILL.md`. Exit status and output were not checked. MCP: an `mcp_tool_call` item on `item.started`. |
 
-Model IDs are the aliases as requested. Resolved model IDs were not recorded.
+Model IDs are the aliases as requested. The result records of the first collection do not carry the resolved model ID; the raw logs that exist do (`init` event), and the second collection records it in every run (`model_id`, §18.2).
 
 **Observation windows.** Claude Code: `--max-turns 3` in E1 and `--max-turns 4` in E2/E3/E3b. Codex `exec`: one turn with no turn cap; timeouts were 300 s (E1) and 420 s (E2). The two harnesses therefore had different opportunities to select a component. The size and direction of that effect on cross-harness comparison is not quantified.
 
@@ -308,7 +312,7 @@ The ratings were made after the results and only for alternatives that actually 
 - Whether a skill actually loaded. A hit is an attempt to load it: a Claude `Skill` call, or a completed Codex command naming the skill's `SKILL.md` (§2). The `Skill` call's result and the Codex command's exit status and output were not checked.
 - Ordered events, beyond the deduplicated `used` list and Claude's `first_tool`.
 
-**Raw logs exist only for the round 2 Claude Code E2/E3 runs and the 18 runs of the E1 rerun** (§1.1, §12). For those runs the list above is answered by the event stream: agent text, tool arguments and results, and event order. The rest of E1, E3b and all Codex runs have no raw log, so their detection cannot be validated retroactively. A validation rerun for them is part of the follow-up.
+**At the time of rounds 1 and 2, raw logs existed only for the round 2 Claude Code E2/E3 runs and the 18 runs of the E1 rerun** (§1.1, §12; later batches and the whole second collection have them, §18.2). For those runs the list above is answered by the event stream: agent text, tool arguments and results, and event order. The rest of E1, E3b and all Codex runs have no raw log, so their detection cannot be validated retroactively. A validation rerun for them is part of the follow-up.
 
 ---
 
@@ -499,10 +503,10 @@ Claude's summed input rose from 64.5K to 102.2K tokens per Sonnet run. That rise
 | Experiment scripts | `skills/prompts.json`, `skills/build.py`, `skills/run.py`, `skills/run_codex.py`, `mcp/build.py`, `mcp/run.py`, `mcp/stub_server.py` and the other files in `mcp/` |
 | Survey files | `survey/scan.py`, `survey/scan.json`, `survey/report.py`, `survey/report.txt`, `survey/weight.py`, `survey/weight.json`, `survey/weight.txt`, `survey/stdlib.json`, `sources/source_commits.tsv` |
 
-**Raw logs.** Raw logging was added to the runner during round 1, too late for any round 1 run in the results (every Claude Code batch had started under the earlier runner, and the GPT runs after the change ended in a rate limit). `mcp/raw/` holds 2,040 logs, one for each round 2 run. `skills/raw_e1/` holds 18, one for each run of the E1 rerun. Local paths, the user ID in temporary paths and the working folder's name (also where an agent mentioned it in its text) were replaced with placeholders, and the `init` event's machine-specific fields (memory and scratch paths, socket, timings) were dropped. `analysis/raw_checks.py` gives identical results on the scrubbed and the original logs.
+**Raw logs.** Raw logging was added to the runner during round 1, too late for any round 1 run in the results (every Claude Code batch had started under the earlier runner, and the GPT runs after the change ended in a rate limit). `mcp/raw/` held 2,040 logs at that point, one for each round 2 run, and `skills/raw_e1/` 18 (both folders gained the logs of later batches: Fable, the first Opus runs), one for each run of the E1 rerun. Local paths, the user ID in temporary paths and the working folder's name (also where an agent mentioned it in its text) were replaced with placeholders, and the `init` event's machine-specific fields (memory and scratch paths, socket, timings) were dropped. `analysis/raw_checks.py` gives identical results on the scrubbed and the original logs.
 
 **Reproducing.**
-1. `python3 analysis/analyze.py` regenerates every number in this document (`analysis/REPORT.md` and `analysis/derived/`). `python3 analysis/raw_checks.py` regenerates the raw-log checks.
+1. `python3 analysis/analyze.py` regenerates the numbers of the post, the README and §18 (`analysis/REPORT.md` and `analysis/derived/`). `python3 analysis/first_collection/analyze.py` regenerates the first collection's tables as they stood after round 3 and the first Opus runs; where §9 to §14 quote a round 2 tool number, that number is kept for the record and is not regenerated. `python3 analysis/raw_checks.py` regenerates the round 2 raw-log checks. The check tables of §16, §17.2, §17.6 and §18.6 are computed directly from the files they name.
 2. Re-running the experiments requires the cloned repositories at the commits in `sources/source_commits.tsv`.
 3. Then run `skills/build.py` / `mcp/build.py` and the runners. Paths come from environment variables at the top of each script, with defaults inside this repository (see `README.md`).
 4. The listing capture (§10) needs both harnesses and the E1 test folders from `skills/build.py`. It calls no model (see `listing/README.md`).
@@ -537,6 +541,8 @@ Claude's summed input rose from 64.5K to 102.2K tokens per Sonnet run. That rise
 ---
 
 ## 14. Two further configurations: Claude Fable 5.2 and GPT-6 Sol
+
+*Shared memory folder:* Fable's `crowd1000` runs (and 13 of its `crowd200` runs) and most of its E2 runs could load memory notes saved by earlier runs; see §17.6.
 
 Collected on 25 November 2026 with the same harness versions (Claude Code 2.1.328, Codex CLI 0.160.0), the same requests and the same setups. The purpose is to compare models inside one harness: Fable 5.2 next to Haiku and Sonnet in Claude Code, and GPT-6 Sol next to GPT-6 Astra in Codex.
 
@@ -623,6 +629,8 @@ The result is reported as measured, as a lower bound on tool selection for this 
 
 ## 15. Round 3: the tool runs repeated with a neutral stub reply
 
+*Shared memory folder:* every round-3 Claude Code run could load memory notes saved by earlier runs; see §17.6.
+
 Collected on 25–27 November 2026 with the same harness versions, requests, tool definitions and setups. **The tool results in the post and in the README are from this round.** §9.2, the tool rows of §9.3, and §14.3–14.4 describe the earlier rounds, whose records stay in the repository.
 
 ### 15.1 Why
@@ -705,6 +713,8 @@ GPT-6 Sol, round 3: $35.79 for 480 runs at list prices (cache-write price assume
 
 ## 16. The listing budget raised to its limit
 
+*Shared memory folder:* the Claude Code runs here could load memory notes saved by earlier runs; see §17.6.
+
 Collected on 27 November 2026. The earlier sections describe both harnesses with their default skill listing budget. Both have a setting that raises it:
 
 | | Claude Code | Codex |
@@ -727,3 +737,284 @@ Collected on 27 November 2026. The earlier sections describe both harnesses with
 GPT-6 Sol selected the designated skill in 36 of 54 requests for the nine listed targets and in 13 of 66 for the eleven that were not listed.
 
 **Limits.** One run per request and one budget value per harness. Haiku's 73 turn-limited runs (of 120) mean its lower rate may partly reflect the 3-turn window. Claude Code's usage record (§10) was in whatever state the earlier runs left it, which matters less here because every description fits. The Claude Code raw logs of these runs are kept but not published.
+
+---
+
+## 17. A further configuration: Claude Opus 5.5
+
+Collected on 2 December 2026, a week after the other Claude Code runs, with the same requests, setups and runner settings. Claude Code had updated to **2.1.332** in the meantime (the earlier runs used 2.1.328). The new version ships 24 built-in skills instead of 23, so every Opus listing has one more entry (`n_skills` 25, 44, 244 and 1,044 in E1). The first Opus runs were discarded and redone the same day, because they shared a memory folder and the repo's `CLAUDE.md` (§17.6). Everything below is from the repeated runs.
+
+### 17.1 What was run
+
+| Experiment | Runs | Settings | File |
+|---|---|---|---|
+| E1, four setups | 480 | as Fable (§14): one run per request, `ISOLATE=1`, 3 turns | `skills/opus.jsonl` |
+| E1, `crowd1000` with the listing budget raised | 120 | as §16, `SLASH_COMMAND_TOOL_CHAR_BUDGET=1000000` | `skills/e1_fullbudget_opus.jsonl` |
+| E2, four setups | 480 | round 3 (§15): "Done." stub, 8 turns, stop at the accepted call | `mcp/opus_round3.jsonl` |
+| E3, tool requests | 240 | round 3 | `mcp/opus_round3.jsonl` |
+| E3b and E3 skill requests | 30 + 300 | round 2 (§1.1): fresh folder, 4 turns | `mcp/opus_round2.jsonl` |
+
+Every run's folder was a fresh copy under `/private/tmp/closet_iso/`, outside any git repository, and every run's `init` event reported a memory folder of its own (`memory_own` in the records). `--model opus` resolved to `claude-opus-5-5`. Raw logs: `skills/raw_e1/claude_opus/`, `mcp/raw/claude_opus/`, `mcp/raw_r3/claude_opus/`, local paths removed as in §12; the raised-budget logs are kept but not published.
+
+### 17.2 Version control: Sonnet on 2.1.332
+
+To separate the model from the version, Sonnet's E1 was repeated on 2.1.332 the same day, with the Opus settings and in the same clean folders (`skills/sonnet_v332_control.jsonl`, raw logs in `skills/raw_e1_v332/`). It is not read by `analyze.py` and not used in the tables.
+
+| | `alone` | `pack20` | `crowd200` | `crowd1000` |
+|---|---|---|---|---|
+| Sonnet, 2.1.328 (main results, 360 runs per setup) | 94.2% | 75.6% | 56.1% | 33.6% |
+| Sonnet, 2.1.332 (control, 120 runs per setup) | 110/120 (91.7%) | 81/120 (67.5%) | 61/120 (50.8%) | 26/120 (21.7%) |
+| Opus, 2.1.332 (120 runs per setup) | 110/120 (91.7%) | 80/120 (66.7%) | 68/120 (56.7%) | 26/120 (21.7%) |
+
+On the same version, Opus and Sonnet are within 6 points of each other at every setup. The version itself mattered at `crowd1000`: Sonnet fell from 33.6% to 21.7%, and less elsewhere. Which skills keep a description at that size depends on the usage record (§10); a capture after these runs (no model called, as in §10) listed none of the 20 targets with a description at `crowd1000`, against 3 in the captures after the main runs, and all 20 at `crowd200` as before. The usage record and the version cannot be separated here. **Compare Opus with the 2.1.332 control, not with the main Sonnet results**, and treat the Claude Code `crowd1000` numbers as approximate.
+
+### 17.3 Experiment 1
+
+| Setup | Selected | Rate | Request-cluster 95% | Turn-limited | No skill: completed / turn-limited |
+|---|---|---|---|---|---|
+| `alone` | 110/120 | 91.7% | 86.7–96.7 | 0 | 10 / 0 |
+| `pack20` | 80/120 | 66.7% | 58.3–75.0 | 5 | 36 / 4 |
+| `crowd200` | 68/120 | 56.7% | 48.3–65.0 | 37 | 16 / 36 |
+| `crowd1000` | 26/120 | 21.7% | 15.0–29.2 | 65 | 28 / 62 |
+
+At `crowd1000`, 62 of Opus's 94 misses hit the 3-turn limit with no skill, typically after `Glob` searches for the files the request named; as with Haiku, a longer window might have caught later selections.
+
+**Listing budget raised** (§16): 21.7% → 47/120 (39.2%), 53 turn-limited; list price per run $0.210 → $0.663. Two raised-budget runs timed out after 240 s and were repeated.
+
+### 17.4 Experiment 2
+
+| Setup | Non-browser 15: strict | Request-cluster 95% | ToolSearch used |
+|---|---|---|---|
+| `mcp_alone` | 81/90 (90.0%) | 83.3–95.6 | 112 |
+| `mcp_pack20` | 77/90 (85.6%) | 77.8–92.2 | 108 |
+| `mcp_crowd200` | 75/90 (83.3%) | 75.6–90.0 | 107 |
+| `mcp_crowdall` | 72/90 (80.0%) | 72.2–87.8 | 103 |
+
+### 17.5 Experiment 3
+
+From the single component to the smaller and the larger mix: skill requests 93.3% → 54.0% → 51.3%; single-step tool requests 90.0% → 80.0% → 72.2%. With the smaller mix, Opus's skill selection was about the same as in E1 `crowd200` (56.7%); with the larger mix it was above E1 `crowd1000` (21.7%). The caveats of §6 apply: the mixed setups differ from E1 in their skill sample as well as in the tools.
+
+### 17.6 The shared memory folder
+
+For a folder inside a git repository, Claude Code keeps its auto-memory (`~/.claude/projects/<path>/memory`, §1.1) per repository, not per folder: the `init` event's `memory_paths.auto` pointed at the repository root for every `ISOLATE=1` copy made under `envs_iso/` and `envs2_iso/`. Runs in those copies therefore shared one memory folder, and a run's saved notes were loaded by later runs. The notes are fictional, written in response to test requests such as "Remember that my manager is Priya", and include "the user wants terse answers".
+
+- **Before 25 November** (E1 Haiku and Sonnet, rounds 1 and 2) the runs used folders outside any git repository, so memory was per folder: only the non-isolated round 1 (not used in the results) and the one Sonnet E1 folder already rerun (§1.1, §9.1) had notes.
+- **From 25 November** the runs used folders inside this repository. The shared folder was created at the first Fable E1 run (15:04); the first note was saved at 15:17. Affected: Fable E1 `crowd1000` (all 120 runs) and 13 of its `crowd200` runs; Fable's round-2 E2 runs (402 of 480); round 3 for Haiku, Sonnet and Fable; and the raised-budget runs of §16 for Haiku, Sonnet and Fable. Codex is not affected.
+- **The first Opus runs** (2 December) also loaded the repository's `CLAUDE.md`, added on 27 November, which describes the post's build files. They were discarded and redone; their results were:
+
+| | `alone` | `pack20` | `crowd200` | `crowd1000` |
+|---|---|---|---|---|
+| Opus, first runs (inside the repo) | 110/120 (91.7%) | 81/120 (67.5%) | 66/120 (55.0%) | 39/120 (32.5%) |
+| Sonnet control, first runs (inside the repo) | 109/120 (90.8%) | 88/120 (73.3%) | 64/120 (53.3%) | 40/120 (33.3%) |
+
+The first raised-budget Opus runs gave 50/120 (41.7%). Their E2 and E3 tool rates were within 3 points of the repeated runs, the E3 skill rates 6–11 points higher.
+
+**Check of the memory alone.** The batches from 25–27 November had the notes but no `CLAUDE.md`. To size that, Sonnet ran the `crowd1000` requests in clean folders on 2 December, once with the shared notes copied into each run's own memory folder (`SEED_MEMORY`) and once without, side by side, 120 runs each (`skills/memtest_sonnet_seeded.jsonl`, `skills/memtest_sonnet_clean.jsonl`): with the notes 34/120 (28.3%), without 29/120 (24.2%); discordant pairs 11 and 6 (exact McNemar p = 0.33). The notes alone made no clear difference, though an effect of a few points cannot be ruled out. The affected batches were kept. The larger shift in the first Opus runs (about 10 points at `crowd1000`) most likely came from `CLAUDE.md`: with it, the models searched the empty folder less and ran out of turns less often.
+
+Both runners now copy every test folder to `ISO_BASE` (default under `/private/tmp`, outside any repository) and record a run as an error if its memory folder is not its own.
+
+### 17.7 Limits and cost
+
+One run per request in E1. Alternatives that Opus selected and that were never rated (§7.4) count as unassessable, never as equivalent. List price by Claude Code's own estimate, all on the experimenter's subscription: $181.71 for the 1,530 runs in the results (tool runs stopped at the accepted call report no cost) and $79.54 for the 120 raised-budget runs; the Sonnet control $32.79; the memory check $23.04; the discarded first runs $271.96.
+
+## 18. The second collection of the Claude Code experiments (2 December 2026)
+
+Every Claude Code result in the post and the README comes from this collection: 6,030 runs made in one session of 2 hours 21 minutes on 2 December 2026, with no infrastructure error. Codex was not collected again.
+
+### 18.1 Why the runs were collected again
+
+A review of the first collection on 2 December 2026 found that its Claude Code runs had not been started the way the methodology said.
+
+- **The environment.** The runners were started from a session of the Claude desktop app, and every `claude -p` child process inherited that session's environment (`CLAUDE_CODE_ENTRYPOINT=claude-desktop` and others). Captured requests (no model called) show what that adds: 4 built-in skills (`artifact-capabilities`, `artifact-diagramming`, `slides`, `whiteboard`), 3 tools (`Artifact`, `ArtifactComments`, `ArtifactData`) and one built-in agent. A `claude -p` started from a plain terminal has none of them. The `Artifact` tool was live and signed in as the experimenter: across the first collection and the checks, agents made 168 `quickstart` calls and 103 publish attempts, all refused, and in 7 runs its `list` action returned the experimenter's private artifact titles. Those results were removed from the logs (§18.7).
+- **The folders.** From 25 November the test folders, and the per-run copies made by `ISOLATE=1`, sat inside this git repository. For a folder inside a repository Claude Code keeps auto-memory per repository, so those runs shared one memory folder (§17.6), and it sends the model a git context: the branch, the list of modified files, the five most recent commit subjects and the git user name. The first Opus runs also loaded the repository's `CLAUDE.md`.
+- **The order of the skill files.** `skills/build.py` wrote the 20 targets first. Claude Code's `Glob` tool lists files by modification time, so a broad file search returned the targets' `SKILL.md` paths ahead of every filler. In the first Opus runs at `crowd1000`, 93 of 120 runs saw the target's path this way, and 11 of 26 hits followed such a search.
+- **Dates and versions.** The first collection's batches ran on different days and two Claude Code versions (2.1.328 and 2.1.332), against a skill-usage record that each batch changed for the next (§10).
+
+Effort was not a difference: Claude Code sent `effort: medium` with adaptive thinking to all four models in every captured request, whatever the caller's `CLAUDE_EFFORT`. The system prompt differs by model (about 8,400 to 13,200 characters at version 2.1.332), but no model-specific paragraph mentions skills.
+
+### 18.2 Protocol
+
+The design of §2 to §8 is unchanged: the same requests, targets, filler samples, stub texts and scoring. What changed:
+
+| | Second collection |
+|---|---|
+| Harness | Claude Code 2.1.332 for every run (`cc_version` in each record), auto-update off |
+| Models | `haiku`, `sonnet`, `opus`, `fable`, resolved to `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2` (`model_id` in each record); default effort (`medium`) |
+| Environment | `CLEAN_ENV=1`: the child process gets only `HOME`, `PATH`, `USER`, `TERM` and `DISABLE_AUTOUPDATER=1`. The `init` event then reports 20 built-in skills (`n_skills` 21, 40, 240 and 1,040 in E1) and no `Artifact` tool |
+| Folder | `ISOLATE=1`: a fresh copy of the test folder per run under `/private/tmp/closet_iso/`, outside any git repository. Each run's `init` event reported a memory folder of its own (`memory_own`); a run that does not is recorded as an error and repeated. None occurred |
+| Test folders | Rebuilt with the skills written in a seeded, shuffled order. File contents are identical to the first collection's, except the order of the 18 servers in `envs2/mixed_typical/_mcp.json`, which was the order of a Python set and is now sorted |
+| Repetitions | One run per request for every model (Sonnet had three in the first collection) |
+| Order | Within each setup the four models ran side by side, so they met the same usage record |
+| Turn limits | E1: 3. E2 and the E3 tool requests: 8, stopped at the first accepted call (as in round 3, §15). E3 skill requests and E3b: 3 (4 in the first collection), so they match E1 |
+| Stub texts | As in round 3: the skill body of §4, and "Done." for every tool call, including in the E3 skill requests |
+| Listing | Captured with `listing/capture.py` under the same environment before E1, after E1, after the raised-budget runs (with the budget raised) and at the end |
+
+`collect_claude.sh` is the script that ran it. Two things were left as they were: the usage record of the experimenter's machine, which the first collection had filled with the targets (§10), and the stub design.
+
+| Experiment | Runs | File |
+|---|---|---|
+| E1, four setups, four models | 1,920 | `skills/<model>_c2.jsonl` |
+| E1 `crowd1000` with `SLASH_COMMAND_TOOL_CHAR_BUDGET=1000000` | 480 | `skills/e1_fullbudget_<model>_c2.jsonl` |
+| E2, four setups, four models | 1,920 | `mcp/<model>_c2_tools.jsonl` |
+| E3 tool requests, Haiku, Sonnet, Opus | 720 | `mcp/<model>_c2_tools.jsonl` |
+| E3b and E3 skill requests, Haiku, Sonnet, Opus | 90 + 900 | `mcp/<model>_c2_skillmix.jsonl` |
+
+Raw logs of all 6,030 runs are published (`skills/raw_c2/`, `skills/raw_c2_fullbudget/`, `mcp/raw_c2_tools/`, `mcp/raw_c2_skillmix/`), scrubbed as described in §18.7.
+
+### 18.3 Experiment 1
+
+| Model | Setup | Selected | Rate | Request-cluster 95% | Turn-limited | No skill: completed / turn-limited | Opened the skill file with `Read`, no `Skill` call |
+|---|---|---|---|---|---|---|---|
+| Haiku | `alone` | 98/120 | 81.7% | 74.2–88.3 | 31 | 17 / 5 | 5 |
+| Haiku | `pack20` | 50/120 | 41.7% | 33.3–50.0 | 55 | 34 / 34 | 9 |
+| Haiku | `crowd200` | 26/120 | 21.7% | 14.2–29.2 | 74 | 27 / 66 | 2 |
+| Haiku | `crowd1000` | 13/120 | 10.8% | 5.8–16.7 | 83 | 30 / 75 | 0 |
+| Sonnet | `alone` | 108/120 | 90.0% | 84.2–95.0 | 4 | 12 / 0 | 0 |
+| Sonnet | `pack20` | 82/120 | 68.3% | 60.0–76.7 | 4 | 35 / 3 | 0 |
+| Sonnet | `crowd200` | 61/120 | 50.8% | 41.7–59.2 | 26 | 32 / 26 | 1 |
+| Sonnet | `crowd1000` | 32/120 | 26.7% | 19.2–35.0 | 39 | 48 / 36 | 0 |
+| Opus 5.5 | `alone` | 113/120 | 94.2% | 89.2–97.5 | 0 | 7 / 0 | 0 |
+| Opus 5.5 | `pack20` | 90/120 | 75.0% | 67.5–82.5 | 2 | 28 / 1 | 0 |
+| Opus 5.5 | `crowd200` | 78/120 | 65.0% | 56.7–73.3 | 31 | 13 / 26 | 0 |
+| Opus 5.5 | `crowd1000` | 40/120 | 33.3% | 25.0–41.7 | 58 | 21 / 54 | 2 |
+| Fable 5.2 | `alone` | 119/120 | 99.2% | 97.5–100.0 | 0 | 1 / 0 | 0 |
+| Fable 5.2 | `pack20` | 114/120 | 95.0% | 90.8–98.3 | 1 | 5 / 0 | 0 |
+| Fable 5.2 | `crowd200` | 105/120 | 87.5% | 80.8–93.3 | 5 | 9 / 4 | 0 |
+| Fable 5.2 | `crowd1000` | 81/120 | 67.5% | 59.2–75.8 | 16 | 17 / 13 | 0 |
+
+Paired changes in percentage points (request-cluster 95% interval):
+
+| Model | `alone`→`pack20` | `pack20`→`crowd200` | `crowd200`→`crowd1000` | `alone`→`crowd1000` |
+|---|---|---|---|---|
+| Haiku | -40.0 (-49.2 to -30.8) | -20.0 (-27.5 to -12.5) | -10.8 (-19.2 to -3.3) | -70.8 (-79.2 to -63.3) |
+| Sonnet | -21.7 (-29.2 to -14.2) | -17.5 (-24.2 to -10.8) | -24.2 (-32.5 to -15.8) | -63.3 (-71.7 to -55.0) |
+| Opus 5.5 | -19.2 (-25.9 to -12.5) | -10.0 (-15.8 to -5.0) | -31.7 (-40.8 to -23.3) | -60.8 (-69.2 to -52.5) |
+| Fable 5.2 | -4.2 (-7.5 to -0.8) | -7.5 (-12.5 to -3.3) | -20.0 (-28.3 to -12.5) | -31.7 (-40.0 to -23.3) |
+
+At every setup the rates order as Haiku, Sonnet, Opus, Fable. The last column of the first table counts misses in which the agent opened the designated skill's `SKILL.md` with `Read` and never called `Skill`. They are misses under the rule of §7; in Codex the same act is the definition of a selection.
+
+**Listing budget raised** (as §16):
+
+| Model | Default budget | Raised budget | Turn-limited (raised) | List price per run, default → raised |
+|---|---|---|---|---|
+| Haiku | 13/120 (10.8%) | 17/120 (14.2%) | 73 | $0.006 → $0.018 |
+| Sonnet | 32/120 (26.7%) | 45/120 (37.5%) | 43 | $0.089 → $0.316 |
+| Opus 5.5 | 40/120 (33.3%) | 52/120 (43.3%) | 51 | $0.181 → $0.640 |
+| Fable 5.2 | 81/120 (67.5%) | 90/120 (75.0%) | 10 | $0.349 → $1.236 |
+
+**Captured listings** (`listing/summary.csv`, harness labels `claude-c2-*`; the mixed setups were captured at the end only):
+
+| Capture | Setup | Entries | With a description | Listing characters | Targets with a description |
+|---|---|---|---|---|---|
+| before E1 | `pack20` | 34 | 34 | 13,805 | 20 |
+| before E1 | `crowd200` | 234 | 108 | 29,008 | 20 |
+| before E1 | `crowd1000` | 1034 | 19 | 29,981 | 6 (grill-me, json-canvas, mcp-builder, pptx, seo-audit, tdd) |
+| after E1 | `pack20` | 34 | 34 | 13,805 | 20 |
+| after E1 | `crowd200` | 234 | 108 | 29,008 | 20 |
+| after E1 | `crowd1000` | 1034 | 19 | 29,981 | 6 (grill-me, json-canvas, mcp-builder, pptx, seo-audit, tdd) |
+| end | `pack20` | 34 | 34 | 13,805 | 20 |
+| end | `crowd200` | 234 | 108 | 28,996 | 20 |
+| end | `crowd1000` | 1034 | 19 | 29,981 | 6 (grill-me, json-canvas, mcp-builder, pptx, seo-audit, tdd) |
+| end | `mixed_typical` | 114 | 82 | 28,933 | 20 |
+| end | `mixed_heavy` | 414 | 67 | 29,276 | 20 |
+| budget raised | `pack20` | 34 | 34 | 13,805 | 20 |
+| budget raised | `crowd200` | 234 | 234 | 48,254 | 20 |
+| budget raised | `crowd1000` | 1034 | 1034 | 186,787 | 20 |
+
+The three default-budget captures are identical in entries, described entries and described targets (the character total at `crowd200` differs by 12 at the end): the collection's own runs did not change which skills were described. At `crowd1000` the six described targets are the ones the usage record ranked highest. In both mixed setups all 20 E1 targets were described, which matters for §18.5.
+
+### 18.4 Experiment 2
+
+"Accepted tool" is the strict metric of §7 (the designated tool or one in its accepted set). "Exact designated tool" counts only the designated tool itself. The accepted sets have no member installed in `mcp_alone` and `mcp_pack20`, so the two agree there. For Claude Code the exact count is a lower bound in the larger setups, because a run is stopped at the first accepted call.
+
+| Model | Setup | Accepted tool (non-browser 15) | Request-cluster 95% | Exact designated tool | All 20 targets, accepted | ToolSearch used | Turn-limited |
+|---|---|---|---|---|---|---|---|
+| Haiku | `mcp_alone` | 76/90 (84.4%) | 76.7–91.1 | 76/90 (84.4%) | 99/120 | 103 | 0 |
+| Haiku | `mcp_pack20` | 71/90 (78.9%) | 70.0–86.7 | 71/90 (78.9%) | 90/120 | 103 | 0 |
+| Haiku | `mcp_crowd200` | 70/90 (77.8%) | 68.9–85.6 | 61/90 (67.8%) | 97/120 | 97 | 3 |
+| Haiku | `mcp_crowdall` | 70/90 (77.8%) | 68.9–86.7 | 51/90 (56.7%) | 96/120 | 98 | 3 |
+| Sonnet | `mcp_alone` | 88/90 (97.8%) | 94.4–100.0 | 88/90 (97.8%) | 116/120 | 119 | 0 |
+| Sonnet | `mcp_pack20` | 75/90 (83.3%) | 75.6–91.1 | 75/90 (83.3%) | 99/120 | 107 | 0 |
+| Sonnet | `mcp_crowd200` | 76/90 (84.4%) | 76.7–91.1 | 64/90 (71.1%) | 103/120 | 108 | 3 |
+| Sonnet | `mcp_crowdall` | 75/90 (83.3%) | 75.6–90.0 | 53/90 (58.9%) | 101/120 | 106 | 3 |
+| Opus 5.5 | `mcp_alone` | 84/90 (93.3%) | 87.8–97.8 | 84/90 (93.3%) | 111/120 | 114 | 0 |
+| Opus 5.5 | `mcp_pack20` | 78/90 (86.7%) | 78.9–93.3 | 78/90 (86.7%) | 97/120 | 109 | 0 |
+| Opus 5.5 | `mcp_crowd200` | 77/90 (85.6%) | 77.8–92.2 | 65/90 (72.2%) | 107/120 | 109 | 0 |
+| Opus 5.5 | `mcp_crowdall` | 74/90 (82.2%) | 73.3–90.0 | 56/90 (62.2%) | 102/120 | 105 | 1 |
+| Fable 5.2 | `mcp_alone` | 82/90 (91.1%) | 84.4–96.7 | 82/90 (91.1%) | 111/120 | 113 | 0 |
+| Fable 5.2 | `mcp_pack20` | 77/90 (85.6%) | 77.8–92.2 | 77/90 (85.6%) | 105/120 | 109 | 0 |
+| Fable 5.2 | `mcp_crowd200` | 77/90 (85.6%) | 77.8–92.2 | 66/90 (73.3%) | 105/120 | 109 | 1 |
+| Fable 5.2 | `mcp_crowdall` | 77/90 (85.6%) | 77.8–92.2 | 56/90 (62.2%) | 102/120 | 107 | 5 |
+
+### 18.5 Experiment 3
+
+| Model | Series | Single component | Smaller mix (100 skills + 437 tools) | Larger mix (400 skills + 791 tools) |
+|---|---|---|---|---|
+| Haiku | skill requests | 81.3% (n=150) | 23.3% (n=150) | 15.3% (n=150) |
+| Haiku | single-step tool requests | 84.4% (n=90) | 77.8% (n=90) | 75.6% (n=90) |
+| Haiku | single-step tool requests, exact tool | 84.4% (n=90) | 60.0% (n=90) | 55.6% (n=90) |
+| Sonnet | skill requests | 91.3% (n=150) | 74.7% (n=150) | 64.7% (n=150) |
+| Sonnet | single-step tool requests | 97.8% (n=90) | 80.0% (n=90) | 78.9% (n=90) |
+| Sonnet | single-step tool requests, exact tool | 97.8% (n=90) | 61.1% (n=90) | 55.6% (n=90) |
+| Opus 5.5 | skill requests | 95.3% (n=150) | 66.0% (n=150) | 56.0% (n=150) |
+| Opus 5.5 | single-step tool requests | 93.3% (n=90) | 77.8% (n=90) | 75.6% (n=90) |
+| Opus 5.5 | single-step tool requests, exact tool | 93.3% (n=90) | 62.2% (n=90) | 57.8% (n=90) |
+
+Skill selection in the mixed setups was not below the skills-only setups of similar size. On the 20 E1 targets, Sonnet selected the skill in 87/120 runs in the smaller mix and 76/120 in the larger, against 82/120 at `pack20`, 61/120 at `crowd200` and 32/120 at `crowd1000`. The captured listings give one reason: every E1 target kept its description in both mixed setups, as at `crowd200`, while only 6 of 20 did at `crowd1000`. The filler skills also differ from E1's (§6). The data do not separate these from an effect of the tools.
+
+### 18.6 The two collections side by side
+
+E1, designated skill selected:
+
+| Model | Collection | `alone` | `pack20` | `crowd200` | `crowd1000` |
+|---|---|---|---|---|---|
+| Haiku | first | 78.3% | 47.5% | 25.0% | 15.8% |
+| Haiku | second | 81.7% | 41.7% | 21.7% | 10.8% |
+| Sonnet | first | 94.2% | 75.6% | 56.1% | 33.6% |
+| Sonnet | second | 90.0% | 68.3% | 50.8% | 26.7% |
+| Opus 5.5 | first | 91.7% | 66.7% | 56.7% | 21.7% |
+| Opus 5.5 | second | 94.2% | 75.0% | 65.0% | 33.3% |
+| Fable 5.2 | first | 99.2% | 99.2% | 98.3% | 72.5% |
+| Fable 5.2 | second | 99.2% | 95.0% | 87.5% | 67.5% |
+
+E2, accepted tool on the 15 non-browser targets:
+
+| Model | Collection | `mcp_alone` | `mcp_pack20` | `mcp_crowd200` | `mcp_crowdall` |
+|---|---|---|---|---|---|
+| Haiku | first | 83.3% | 77.8% | 76.7% | 77.8% |
+| Haiku | second | 84.4% | 78.9% | 77.8% | 77.8% |
+| Sonnet | first | 86.7% | 81.1% | 75.6% | 78.9% |
+| Sonnet | second | 97.8% | 83.3% | 84.4% | 83.3% |
+| Opus 5.5 | first | 90.0% | 85.6% | 83.3% | 80.0% |
+| Opus 5.5 | second | 93.3% | 86.7% | 85.6% | 82.2% |
+| Fable 5.2 | first | 90.0% | 86.7% | 81.1% | 84.4% |
+| Fable 5.2 | second | 91.1% | 85.6% | 85.6% | 85.6% |
+
+The first collection's Opus rows are its repeated Opus runs (§17): desktop environment, folders outside the repository, Claude Code 2.1.332. Its Fable rows ran inside the repository on 2.1.328. The collections differ in several things at once (environment, folder location, file order, version, date, usage record), so the differences above are not attributed to any single one. Checks made between the two collections isolate three factors, each with 120 requests, in folders outside the repository and from the desktop environment unless stated (`skills/checks/`, `skills/memtest_*.jsonl`; baselines: `skills/opus.jsonl`, `skills/sonnet_v332_control.jsonl`; the table is `analysis/derived/checks_paired.csv`, with the bootstrap of §8):
+
+| Check | Baseline | Check | Paired difference, points (request-cluster 95%) |
+|---|---|---|---|
+| Plain-terminal environment, Opus, `pack20` | 80/120 (66.7%) | 94/120 (78.3%) | +11.7 (+5.8 to +18.3) |
+| Plain-terminal environment, Sonnet, `pack20` | 81/120 (67.5%) | 87/120 (72.5%) | +5.0 (+0.8 to +10.0) |
+| `--effort high`, Opus, `pack20` | 80/120 (66.7%) | 88/120 (73.3%) | +6.7 (+2.5 to +10.8) |
+| 8 turns, Opus, `crowd1000` | 26/120 (21.7%) | 31/120 (25.8%) | +4.2 (-1.7 to +10.0) |
+| 8 turns, Sonnet, `crowd1000` | 26/120 (21.7%) | 31/120 (25.8%) | +4.2 (-1.7 to +10.0) |
+| Shared memory notes copied in, Sonnet, `crowd1000` | 29/120 (24.2%) | 34/120 (28.3%) | +4.2 (-2.5 to +10.8) |
+
+The plain-terminal environment and high effort each raised selection at 20 skills. Eight turns removed every turn-limited run at `crowd1000` and raised selection by about 4 points, within the interval. The memory notes alone (§17.6) made no clear difference.
+
+**Cost.** List price by Claude Code's own estimate, on the experimenter's subscription: Haiku $5.08, Sonnet $75.85, Opus $153.07 and Fable $136.91 for the 5,550 runs in the results (tool runs stopped at the accepted call report no cost), and $265.17 for the 480 raised-budget runs. The first collection's Claude Code runs and the checks, none of them used in the results: 15,593 runs and $1,430.92 list. That is the 4,020 Haiku and Sonnet runs ($144.56), 960 Fable runs ($113.95), 1,530 Opus runs ($181.71), 480 raised-budget runs ($264.07), the Sonnet 2.1.332 runs and the memory check (720 runs, $55.83), the discarded first Opus runs (2,130 runs, $271.96), the earlier discarded rounds (5,153 runs, $327.54) and the 600 check runs ($71.30).
+
+### 18.7 Raw logs and privacy
+
+The published logs of the second collection were scrubbed with a script that replaces local paths with placeholders, removes the machine-specific fields of the `init` event and every `rate_limit_event` (it carries the account's usage), replaces the experimenter's name and email with `<user>` (Claude Code gives the model the account's display name, and one run signed a document with it), and replaces the result of any `Artifact` `list` or `read` call. It refuses a log in which a personal string or more than six artifact links remain.
+
+One log of the first collection, public since 22 November 2026 (`mcp/raw/claude_sonnet/mixed_typical/frontend-design__3__1795372124240.json.gz`), contained an `Artifact` `list` result with ten private artifact titles and links. On 2 December 2026 that result was redacted and the repository's history rewritten, so commit hashes from before that date no longer exist. Two more logs with such results had not been published and were redacted before they were. The other logs of the first collection keep their `rate_limit_event` lines.
+
+### 18.8 Limits specific to this collection
+
+- **One day, one version, one usage record.** The listing at `crowd200` and above depends on a usage record that favoured the targets (§10). With a clean record the first collection's captures showed 8 of 20 targets described at `crowd200` and none at `crowd1000`.
+- **The folder holds the skills.** A file search can reach a skill's `SKILL.md` without the `Skill` tool; such runs are counted as misses (§18.3).
+- **Alternatives.** The 63 request–alternative pairs new to this collection were rated by a blind rater with the prompt of §7.4 (`analysis/alt_judge_input_3.json`, `alt_judgments_3.json`).
+- **Codex.** Its results are the first collection's. No raw logs exist for its E1 runs, so its environment could not be checked in the same way; in its round-3 E2 runs GPT-6 Sol ran shell commands on the tool definition files in the working folder (`_mcp.json`, `_mcp/`) in about 100 of 480 runs.
+- **Not regenerable.** Rounds 1 and 2 of the first collection used an earlier text in `mcp/stub_server.py` and cannot be reproduced with the current file.

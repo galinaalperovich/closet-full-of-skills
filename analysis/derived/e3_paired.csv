@@ -1,13 +1,19 @@
 model,comparison,diff,req_lo,req_hi,skill_lo,skill_hi,n_pairs,requests_worse,requests_better
-haiku,skill: single-skill baseline -> mixed_smaller,-0.46,-0.54,-0.3733,-0.5867,-0.3267,150,72,3
-haiku,tool: mcp_alone -> mixed_smaller,-0.0167,-0.0667,0.0333,-0.1083,0.0583,120,6,4
-haiku,tool nonbrowser: mcp_alone -> mixed_smaller,-0.0444,-0.1111,0.0111,-0.1444,0.0444,90,6,2
-haiku,skill: single-skill baseline -> mixed_larger,-0.58,-0.66,-0.5,-0.7067,-0.44,150,87,0
-haiku,tool: mcp_alone -> mixed_larger,-0.025,-0.075,0.0167,-0.1083,0.0417,120,6,3
-haiku,tool nonbrowser: mcp_alone -> mixed_larger,-0.0556,-0.1111,0.0,-0.1556,0.0222,90,6,1
-sonnet,skill: single-skill baseline -> mixed_smaller,-0.4933,-0.5733,-0.4133,-0.6222,-0.3689,150,76,0
-sonnet,tool: mcp_alone -> mixed_smaller,0.0083,-0.0583,0.0667,-0.1083,0.1167,120,7,8
-sonnet,tool nonbrowser: mcp_alone -> mixed_smaller,-0.0667,-0.1333,-0.0111,-0.1667,0.0222,90,7,1
-sonnet,skill: single-skill baseline -> mixed_larger,-0.6,-0.68,-0.5222,-0.7267,-0.4778,150,92,0
-sonnet,tool: mcp_alone -> mixed_larger,0.0,-0.0667,0.0667,-0.1083,0.1083,120,8,8
-sonnet,tool nonbrowser: mcp_alone -> mixed_larger,-0.0778,-0.1444,-0.0111,-0.1889,0.0111,90,8,1
+haiku,skill: single-skill baseline -> mixed_smaller,-0.58,-0.66,-0.5,-0.7,-0.4533,150,88,1
+haiku,tool: mcp_alone -> mixed_smaller,-0.0333,-0.0833,0.0167,-0.1167,0.0417,120,7,3
+haiku,tool nonbrowser: mcp_alone -> mixed_smaller,-0.0667,-0.1333,-0.0111,-0.1667,0.0111,90,7,1
+haiku,skill: single-skill baseline -> mixed_larger,-0.66,-0.74,-0.58,-0.78,-0.5333,150,100,1
+haiku,tool: mcp_alone -> mixed_larger,-0.0333,-0.0917,0.025,-0.15,0.0667,120,9,5
+haiku,tool nonbrowser: mcp_alone -> mixed_larger,-0.0889,-0.1556,-0.0222,-0.2111,0.0111,90,9,1
+sonnet,skill: single-skill baseline -> mixed_smaller,-0.1667,-0.2333,-0.1067,-0.2867,-0.0667,150,26,1
+sonnet,tool: mcp_alone -> mixed_smaller,-0.15,-0.2167,-0.0917,-0.2833,-0.0417,120,18,0
+sonnet,tool nonbrowser: mcp_alone -> mixed_smaller,-0.1778,-0.2667,-0.1,-0.3556,-0.0333,90,16,0
+sonnet,skill: single-skill baseline -> mixed_larger,-0.2667,-0.34,-0.1933,-0.3867,-0.1533,150,40,0
+sonnet,tool: mcp_alone -> mixed_larger,-0.1583,-0.225,-0.0917,-0.3,-0.0417,120,19,0
+sonnet,tool nonbrowser: mcp_alone -> mixed_larger,-0.1889,-0.2778,-0.1111,-0.3667,-0.0333,90,17,0
+opus,skill: single-skill baseline -> mixed_smaller,-0.2933,-0.3733,-0.2267,-0.42,-0.1733,150,44,0
+opus,tool: mcp_alone -> mixed_smaller,-0.1167,-0.1833,-0.05,-0.2333,-0.0167,120,16,2
+opus,tool nonbrowser: mcp_alone -> mixed_smaller,-0.1556,-0.2333,-0.0889,-0.2778,-0.0444,90,14,0
+opus,skill: single-skill baseline -> mixed_larger,-0.3933,-0.4733,-0.3133,-0.5267,-0.2665,150,59,0
+opus,tool: mcp_alone -> mixed_larger,-0.1333,-0.2083,-0.0667,-0.25,-0.0333,120,18,2
+opus,tool nonbrowser: mcp_alone -> mixed_larger,-0.1778,-0.2556,-0.1,-0.3111,-0.0667,90,16,0

@@ -39,7 +39,7 @@ inv=json.load(open(os.path.join(H,"tools_inventory.json")))
 byid={f"{s}.{t['name']}":(s,t) for s,ts in inv.items() for t in ts}
 T=json.load(open(os.path.join(H,"mcp_targets.json")))
 # skill targets: 20 from experiment 1 + 5 trending
-P1=json.load(open(os.path.join(SP,"prompts.json"))); P2=json.load(open(os.path.join(H,"trending_skill_prompts.json")))
+P1=json.load(open(os.path.join(SP,"skills","prompts.json"))); P2=json.load(open(os.path.join(H,"trending_skill_prompts.json")))
 sk_targets={}
 for k in list(P1)+list(P2):
     repo,name=k.split(":"); sk_targets[name]=load_skills(repo)[name]
@@ -73,11 +73,12 @@ for k in P2:
 target_servers={tid.split(".")[0] for tid in T}|{"pdf-reader-mcp","excel","ppt","word-document-server"}
 def mixed(name, n_fill, all_tools):
     b=os.path.join(ENV,name)
-    for n,v in sk_targets.items(): write_skill(b,n,*v)
-    fl=(tn+fill_big)[:n_fill] if n_fill<=len(tn) else tn+fill_big[:n_fill-len(tn)]
     fl=tn[:min(len(tn),n_fill*2//5)]+fill_big[:n_fill-min(len(tn),n_fill*2//5)]
-    for n in fl: write_skill(b,n,*(fill_trend.get(n) or big[n]))
-    srv={s:list(ts) for s,ts in inv.items()} if all_tools else {s:list(inv[s]) for s in target_servers}
+    # shuffled write order, for the same reason as in skills/build.py (Glob lists files by modification time)
+    items=[(n,*v) for n,v in sk_targets.items()]+[(n,*(fill_trend.get(n) or big[n])) for n in fl]
+    random.Random(11).shuffle(items)
+    for n,d,w in items: write_skill(b,n,d,w)
+    srv={s:list(ts) for s,ts in inv.items()} if all_tools else {s:list(inv[s]) for s in sorted(target_servers)}   # sorted: a set's order changes from one Python process to the next
     nt=finish(b,srv); return len(sk_targets)+len(fl), nt
 info["mixed_typical"]=mixed("mixed_typical",75,False)
 info["mixed_heavy"]=mixed("mixed_heavy",375,True)

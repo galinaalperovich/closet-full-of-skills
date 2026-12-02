@@ -60,6 +60,7 @@ ONLY = set(filter(None, os.environ.get("ONLY", "").split(",")))   # e.g. ONLY=cr
 def jobs():
     for t in TARGETS: yield "alone", t, os.path.join(S, "envs", "alone", t)
     for c in ("pack20", "crowd200", "crowd1000"): yield c, "pdf", os.path.join(S, "envs", c)
+    for c in ("mixed_typical", "mixed_heavy"): yield c, "pdf", os.path.join(S, "envs2", c)   # the mixed setups of Experiment 3 (skill listing only)
 
 def run_claude(setup, t, cwd):
     tmp = tempfile.mkdtemp(prefix="cap_"); dst = os.path.join(tmp, os.path.basename(cwd)); shutil.copytree(cwd, dst, symlinks=True)

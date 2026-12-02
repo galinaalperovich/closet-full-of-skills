@@ -20,38 +20,40 @@ import csv, gzip, hashlib, json, math, os, random, re, sys
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-# Claude Code E2/E3 come from the second collection round (mcp/*_round2.jsonl), in which the stub MCP servers were
-# allowed and every run had a fresh folder; the first round's Claude Code E2/E3 records are skipped (headless Claude Code
-# had denied every MCP call). The 18 E1 runs of Sonnet / caveman / alone come from an isolated rerun, because a memory
-# note saved by one original run reached later runs in that folder. E3b and the GPT-6 Astra records come from the first round.
-# Claude Fable 5.2 ("fable") and GPT-6 Sol ("gpt_sol") were added on 2026-11-25: E1 with one repetition, and E2; no E3.
-# Third round (mcp/*_round3.jsonl, 2026-11-25): every E2 run and the tool requests of E3 were repeated for Haiku, Sonnet,
-# Fable and GPT-6 Sol with a stub reply that does not tell the agent to stop ("Done."), an 8-turn limit in Claude Code,
-# and, in Codex, the stub servers approved, web search off and the test folders outside a git repository. These replace
-# the second-round E2 records and E3 tool records, which stay in the repo. GPT-6 Astra's partial E2 is first-round only.
+# Claude Code: every experiment comes from the SECOND COLLECTION of 2026-12-02 (files named *_c2*): Haiku, Sonnet, Opus 5.5
+# and Fable 5.2 under one protocol (METHODOLOGY.md §18): Claude Code 2.1.332 started with a plain-terminal environment, every
+# run in a fresh folder outside any git repository with a memory folder of its own, one run per request, the four models
+# side by side within each setup. E1: 3 turns. E2 and the E3 tool requests: 8 turns, stopped at the accepted call
+# (mcp/*_c2_tools.jsonl). E3 skill requests and E3b: 3 turns (mcp/*_c2_skillmix.jsonl). No Fable E3.
+# The first collection (November 2026 and the first Opus runs) is analysed by analysis/first_collection/analyze.py.
+# Codex is unchanged: GPT-6 Astra E1 and its partial first-round E2 (2026-11-20); GPT-6 Sol E1 (2026-11-25) and E2 from the
+# third round (mcp/gpt_sol_round3.jsonl), which replaces its second-round E2 records.
 OUT = os.path.join(HERE, "derived"); os.makedirs(OUT, exist_ok=True)
 SEED = 20261120; B = 2000
 P = lambda *a: os.path.join(ROOT, *a)
 
 # ---------------------------------------------------------------- inputs + manifest
+CLAUDE4 = ("haiku", "sonnet", "opus", "fable")
 INPUTS = {
-    "E1": [("skills/haiku.jsonl", "claude", "haiku", "subscription"), ("skills/sonnet.jsonl", "claude", "sonnet", "subscription"),
-           ("skills/gpt.jsonl", "codex", "gpt", "api_key"),
-           ("skills/fable.jsonl", "claude", "fable", "subscription"), ("skills/gpt_sol.jsonl", "codex", "gpt_sol", "api_key")],
+    "E1": [(f"skills/{m}_c2.jsonl", "claude", m, "subscription") for m in CLAUDE4] +
+          [("skills/gpt.jsonl", "codex", "gpt", "api_key"), ("skills/gpt_sol.jsonl", "codex", "gpt_sol", "api_key")],
     "E1_excluded": [("skills/gpt_subscription_failed.jsonl", "codex", "gpt", "subscription")],
-    "R1": [("mcp/haiku_round1.jsonl", "claude", "haiku", "subscription"), ("mcp/sonnet_round1.jsonl", "claude", "sonnet", "subscription"),
-           ("mcp/gpt.jsonl", "codex", "gpt", "by_line")],
-    "R2": [("mcp/haiku_round2.jsonl", "claude", "haiku", "subscription"), ("mcp/sonnet_round2.jsonl", "claude", "sonnet", "subscription"),
-           ("mcp/fable.jsonl", "claude", "fable", "subscription"), ("mcp/gpt_sol.jsonl", "codex", "gpt_sol", "api_key")],
-    "R3": [("mcp/haiku_round3.jsonl", "claude", "haiku", "subscription"), ("mcp/sonnet_round3.jsonl", "claude", "sonnet", "subscription"),
-           ("mcp/fable_round3.jsonl", "claude", "fable", "subscription"), ("mcp/gpt_sol_round3.jsonl", "codex", "gpt_sol", "api_key")],
-    "E1_rerun": [("skills/sonnet_e1_caveman_rerun.jsonl", "claude", "sonnet", "subscription")],
+    "R1": [("mcp/gpt.jsonl", "codex", "gpt", "by_line")],
+    "R2": [("mcp/gpt_sol.jsonl", "codex", "gpt_sol", "api_key")],
+    "R3": [("mcp/gpt_sol_round3.jsonl", "codex", "gpt_sol", "api_key")],
+    "C2T": [(f"mcp/{m}_c2_tools.jsonl", "claude", m, "subscription") for m in CLAUDE4],                  # E2 + E3 tool requests
+    "C2S": [(f"mcp/{m}_c2_skillmix.jsonl", "claude", m, "subscription") for m in CLAUDE4 if m != "fable"],  # E3 skill requests + E3b
 }
-E1_RERUN = lambda r: r["model"] == "sonnet" and r["setup"] == "alone" and r["target"] == "caveman"
+E1_RERUN = lambda r: False   # first collection only (the Sonnet caveman rerun); nothing is superseded in the second
 OTHER = ["skills/prompts.json", "mcp/mcp_targets.json", "mcp/trending_skill_prompts.json", "mcp/tools_inventory.json",
          "skills/build.py", "skills/run.py", "skills/run_codex.py", "mcp/build.py", "mcp/run.py", "mcp/stub_server.py",
          "survey/scan.py", "survey/weight.py", "survey/report.py", "survey/scan.json", "survey/weight.json", "sources/source_commits.tsv",
-         "analysis/alt_judge_input.json", "analysis/alt_judgments.json", "analysis/alt_judge_input_2.json", "analysis/alt_judgments_2.json", "analysis/analyze.py"]
+         "analysis/alt_judge_input.json", "analysis/alt_judgments.json", "analysis/alt_judge_input_2.json", "analysis/alt_judgments_2.json",
+         "analysis/alt_judge_input_3.json", "analysis/alt_judgments_3.json", "analysis/analyze.py",
+         "skills/sonnet_v332_control.jsonl", "skills/opus.jsonl", "skills/memtest_sonnet_seeded.jsonl", "skills/memtest_sonnet_clean.jsonl",
+         "skills/checks/cleanenv_opus_pack20.jsonl", "skills/checks/cleanenv_sonnet_pack20.jsonl", "skills/checks/efforthigh_opus_pack20.jsonl",
+         "skills/checks/turns8_opus_crowd1000.jsonl", "skills/checks/turns8_sonnet_crowd1000.jsonl",
+         "listing/summary.csv", "listing/targets.csv"] + [f"skills/e1_fullbudget_{m}_c2.jsonl" for m in ("haiku", "sonnet", "opus", "fable")] + ["skills/e1_fullbudget_gpt_sol.jsonl"]
 def sha(p):
     h = hashlib.sha256(); h.update(open(p, "rb").read()); return h.hexdigest()
 manifest = []
@@ -60,7 +62,7 @@ for grp in INPUTS.values():
         manifest.append({"file": f, "sha256": sha(P(f)), "lines": sum(1 for _ in open(P(f)))})
 for f in OTHER:
     if os.path.exists(P(f)): manifest.append({"file": f, "sha256": sha(P(f)), "lines": sum(1 for _ in open(P(f), errors="replace"))})
-json.dump({"collection_date": "2026-11-20 (E1, E3b, Codex); 2026-11-22 (Claude Code E2/E3 second round, Sonnet caveman alone E1 rerun); 2026-11-25 (Claude Fable 5.2 and GPT-6 Sol, E1; third round of E2 and E3 tool requests)", "seed": SEED, "bootstrap_resamples": B, "files": manifest},
+json.dump({"collection_date": "2026-12-02 (every Claude Code experiment, second collection); 2026-11-20 (GPT-6 Astra E1 and partial E2); 2026-11-25 to 2026-11-26 (GPT-6 Sol E1 and E2)", "seed": SEED, "bootstrap_resamples": B, "files": manifest},
           open(os.path.join(OUT, "manifest.json"), "w"), indent=1)
 
 # ---------------------------------------------------------------- normalise records
@@ -71,6 +73,7 @@ BROWSER = {"playwright-mcp.browser_take_screenshot", "playwright-mcp.browser_fil
 def termination(rec, harness):
     err = str(rec.get("error") or "")
     if harness == "claude":
+        if "memory path" in err: return "harness_error"   # the runner's guard: the run did not have a memory folder of its own
         s = rec.get("sub")
         if s in ("success", "stopped_on_hit"): return "completed"   # stopped_on_hit: the runner ended the run at the accepted call
         if s == "error_max_turns": return "turn_limit"
@@ -83,8 +86,8 @@ def termination(rec, harness):
 
 rows, attempts, SUPERSEDED = [], [], []
 def has_raw(rec, f):   # raw event log kept for this run (second-round records name it, relative to the result file's folder)
-    p = rec.get("raw")
-    return bool(p) and os.path.exists(os.path.join(os.path.dirname(P(f)), p))
+    p = rec.get("raw")   # logs under raw_private/ are not published: count them as absent, so a clone gets the same numbers
+    return bool(p) and "raw_private" not in p and os.path.exists(os.path.join(os.path.dirname(P(f)), p))
 def norm_e1(rec, harness, model, access, f, ln):
     fired = [x.split(":")[-1] for x in rec.get("fired", [])]
     return dict(exp="E1", harness=harness, model=model, access=access, file=f, line=ln, setup=rec["cond"], kind="skill",
@@ -92,7 +95,8 @@ def norm_e1(rec, harness, model, access, f, ln):
                 term=termination(rec, harness), components=["skill:" + x for x in fired], builtins=[],
                 target_sel=bool(rec["hit"]), capable_server=None, overlap_family=None, toolsearch=None,
                 n_skills=rec.get("n_skills"), n_tools=None, mcp_failed=[], cost=rec.get("cost"), usage=rec.get("usage"),
-                in_tok=rec.get("in_tok"), first_tool=rec.get("first_tool"), has_raw=has_raw(rec, f))
+                in_tok=rec.get("in_tok"), first_tool=rec.get("first_tool"), has_raw=has_raw(rec, f),
+                exact_sel=bool(rec["hit"]), read_target=bool(rec.get("read_target")))
 def norm_mcp(rec, harness, model, access, f, ln, cap=4):
     env = rec["env"].split("/")[0]; exp = {"mcp": "E2", "sk": "E3b", "mixed": "E3"}[env.split("_")[0]]
     used = rec.get("used", [])
@@ -105,13 +109,16 @@ def norm_mcp(rec, harness, model, access, f, ln, cap=4):
                 target_sel=bool(rec.get("hit_strict")), capable_server=bool(rec.get("hit")), overlap_family=rec.get("overlap_tool"),
                 toolsearch=rec.get("toolsearch"), n_skills=rec.get("n_skills"), n_tools=rec.get("n_tools"),
                 mcp_failed=rec.get("mcp_failed", []), cost=rec.get("cost"), usage=rec.get("usage"), in_tok=rec.get("in_tok"), first_tool=None,
-                has_raw=has_raw(rec, f))
+                has_raw=has_raw(rec, f), read_target=bool(rec.get("read_target")),
+                # the designated component itself, not an accepted equivalent (for Claude Code a lower bound: the runner
+                # stops a tool run at the first accepted call, so a designated call that would have followed is not seen)
+                exact_sel=(("mcp:" if rec["kind"] == "tool" else "skill:") + rec["target"]) in rec.get("used", []))
 for grp, items in INPUTS.items():
     for f, harness, model, access in items:
         for ln, l in enumerate(open(P(f))):
             rec = json.loads(l)
             acc = access if access != "by_line" else ("api_key" if "ts" not in rec else "subscription")
-            r = norm_e1(rec, harness, model, acc, f, ln) if grp.startswith("E1") else norm_mcp(rec, harness, model, acc, f, ln, 8 if grp == "R3" else 4)
+            r = norm_e1(rec, harness, model, acc, f, ln) if grp.startswith("E1") else norm_mcp(rec, harness, model, acc, f, ln, {"R3": 8, "C2T": 8, "C2S": 3}.get(grp, 4))
             if grp == "R1" and harness == "claude" and r["exp"] in ("E2", "E3"): continue   # replaced by the second round
             if grp == "R2" and (r["exp"] == "E2" or (r["exp"] == "E3" and r["kind"] == "tool")): continue   # replaced by the third round
             if grp == "E1" and E1_RERUN(r): SUPERSEDED.append(r); continue   # replaced by the isolated rerun
@@ -129,7 +136,7 @@ infra_only = [r for r in seen.values() if r["infra_fail"]]
 
 # ---------------------------------------------------------------- alternative appropriateness (retrospective)
 JUD = {}
-for jf in ("alt_judgments.json", "alt_judgments_2.json"):   # the second batch covers pairs from the later runs
+for jf in ("alt_judgments.json", "alt_judgments_2.json", "alt_judgments_3.json"):   # later batches cover pairs from later runs
     jp = os.path.join(HERE, jf)
     if os.path.exists(jp):
         for j in json.load(open(jp)): JUD[j["id"]] = j["label"]
@@ -206,8 +213,8 @@ def write_csv(name, rows_):
         for r in rows_: w.writerow({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
 pc = lambda x: f"{100*x:.1f}" if x == x else "n/a"
 
-MODELS = ["haiku", "sonnet", "fable", "gpt", "gpt_sol"]
-GPTS = ("gpt", "gpt_sol"); CLAUDES = ["haiku", "sonnet", "fable"]
+MODELS = ["haiku", "sonnet", "opus", "fable", "gpt", "gpt_sol"]
+GPTS = ("gpt", "gpt_sol"); CLAUDES = ["haiku", "sonnet", "opus", "fable"]
 E1S = ["alone", "pack20", "crowd200", "crowd1000"]
 E2S = ["mcp_alone", "mcp_pack20", "mcp_crowd200", "mcp_crowdall"]
 
@@ -246,7 +253,9 @@ for m in MODELS:
                        miss_alt_equivalent=mc["alt_equivalent"], miss_alt_related=mc["alt_related_partial"],
                        miss_alt_inappropriate=mc["alt_inappropriate"], miss_alt_unassessable=mc["alt_unassessable"] + mc["alt_not_judged"],
                        miss_no_skill_completed=sum(1 for r in co if r["miss_class"] in ("builtin_only", "no_component_detected")),
-                       miss_no_skill_turn_limit=sum(1 for r in tl if r["miss_class"] in ("builtin_only", "no_component_detected"))))
+                       miss_no_skill_turn_limit=sum(1 for r in tl if r["miss_class"] in ("builtin_only", "no_component_detected")),
+                       # misses in which the agent opened the designated skill's SKILL.md with Read instead of the Skill tool
+                       miss_read_target_file=sum(1 for r in rs if not r["target_sel"] and r["read_target"])))
 write_csv("e1_rates.csv", e1)
 e1p = []
 for m in MODELS:
@@ -271,13 +280,14 @@ for m in MODELS:
         rs = sel(exp="E2", model=m, setup=s)
         if not rs: continue
         nb = [r for r in rs if r["target"] not in BROWSER]; br = [r for r in rs if r["target"] in BROWSER]
-        a = rate_row(rs, "target_sel"); c = rate_row(rs, "capable_server"); x = rate_row(nb, "target_sel")
+        a = rate_row(rs, "target_sel"); c = rate_row(rs, "capable_server"); x = rate_row(nb, "target_sel"); ex = rate_row(nb, "exact_sel")
         mc = Counter(r["miss_class"] for r in rs)
         e2.append(dict(model=m, setup=s, n=a["n"], strict=a["k"], strict_rate=a["rate"], strict_req_lo=a["req_lo"], strict_req_hi=a["req_hi"],
                        strict_skill_lo=a["skill_lo"], strict_skill_hi=a["skill_hi"],
                        nonbrowser_n=x["n"], nonbrowser_strict=x["k"], nonbrowser_rate=x["rate"], nonbrowser_req_lo=x["req_lo"], nonbrowser_req_hi=x["req_hi"],
                        browser_n=len(br), browser_strict=sum(r["target_sel"] for r in br), browser_capable_server=sum(r["capable_server"] for r in br),
                        capable_server=c["k"], capable_server_rate=c["rate"],
+                       nonbrowser_exact=ex["k"], nonbrowser_exact_rate=ex["rate"], nonbrowser_exact_req_lo=ex["req_lo"], nonbrowser_exact_req_hi=ex["req_hi"],
                        first_component_accepted=sum(1 for r in rs if r["first_is_target"]),
                        acceptable=sum(1 for r in rs if r["acceptable_sel"]),
                        turn_limit=sum(1 for r in rs if r["term"] == "turn_limit"),
@@ -316,7 +326,7 @@ for m in MODELS:
 write_csv("e3_mixed_rates.csv", e3)
 # paired: mixed skill requests vs single-skill baseline (E1 alone, 3 turns, for the 20; E3b sk_alone, 4 turns, for 5)
 e3p = []
-for m in ["haiku", "sonnet"]:
+for m in ["haiku", "sonnet", "opus"]:
     base = sel(exp="E1", model=m, setup="alone") + sel(exp="E3b", model=m, setup="sk_alone")
     for s in ["mixed_smaller", "mixed_larger"]:
         e3p.append(dict(model=m, comparison=f"skill: single-skill baseline -> {s}", **paired_row(base, sel(model=m, setup=s, kind="skill"), "target_sel")))
@@ -347,9 +357,27 @@ for m in MODELS:
         ra2, rb2 = sel(exp="E2", model=m, setup="mcp_alone"), sel(exp="E2", model=m, setup=b)
         if ra2 and rb2: pva.append(dict(experiment="E2 MCP tools", model=m, to_setup=b, **paired_row(ra2, rb2, "target_sel")))
 write_csv("paired_vs_alone.csv", pva)
+# ---------------------------------------------------------------- check runs between the two collections (METHODOLOGY.md §18.6)
+# 120 requests each, compared request by request with a baseline of the same day. Not part of the results tables.
+def _jl(f): return [json.loads(l) for l in open(P(f))]
+_o, _s = _jl("skills/opus.jsonl"), _jl("skills/sonnet_v332_control.jsonl")
+_cond = lambda rs, c: [r for r in rs if r["cond"] == c and not r.get("error")]
+CHECKS = [("plain-terminal environment", "opus", "pack20", "skills/checks/cleanenv_opus_pack20.jsonl", _cond(_o, "pack20")),
+          ("plain-terminal environment", "sonnet", "pack20", "skills/checks/cleanenv_sonnet_pack20.jsonl", _cond(_s, "pack20")),
+          ("--effort high", "opus", "pack20", "skills/checks/efforthigh_opus_pack20.jsonl", _cond(_o, "pack20")),
+          ("8 turns", "opus", "crowd1000", "skills/checks/turns8_opus_crowd1000.jsonl", _cond(_o, "crowd1000")),
+          ("8 turns", "sonnet", "crowd1000", "skills/checks/turns8_sonnet_crowd1000.jsonl", _cond(_s, "crowd1000")),
+          ("shared memory notes copied in", "sonnet", "crowd1000", "skills/memtest_sonnet_seeded.jsonl", _jl("skills/memtest_sonnet_clean.jsonl"))]
+chk = []
+for what, m, setup, f, base in CHECKS:
+    x = [r for r in _jl(f) if not r.get("error")]; pr = paired_row(base, x, "hit")
+    chk.append(dict(check=what, model=m, setup=setup, file=f, baseline_hits=sum(r["hit"] for r in base), baseline_n=len(base),
+                    check_hits=sum(r["hit"] for r in x), check_n=len(x), diff=pr["diff"], req_lo=pr["req_lo"], req_hi=pr["req_hi"],
+                    requests_better=pr["requests_better"], requests_worse=pr["requests_worse"]))
+write_csv("checks_paired.csv", chk)
 # rates behind the mixed-scenario chart, request-weighted, with intervals
 e3c = []
-for m in ["haiku", "sonnet"]:
+for m in ["haiku", "sonnet", "opus"]:
     base = sel(exp="E1", model=m, setup="alone") + sel(exp="E3b", model=m, setup="sk_alone")
     e3c.append(dict(model=m, series="skill requests", setup="single component", **req_rate_row(base, "target_sel")))
     for s in ["mixed_smaller", "mixed_larger"]:
@@ -358,6 +386,9 @@ for m in ["haiku", "sonnet"]:
     e3c.append(dict(model=m, series="single-step tool requests", setup="single component", **req_rate_row(nb(sel(exp="E2", model=m, setup="mcp_alone")), "target_sel")))
     for s in ["mixed_smaller", "mixed_larger"]:
         e3c.append(dict(model=m, series="single-step tool requests", setup=s, **req_rate_row(nb(sel(model=m, setup=s, kind="tool")), "target_sel")))
+    e3c.append(dict(model=m, series="single-step tool requests, exact tool", setup="single component", **req_rate_row(nb(sel(exp="E2", model=m, setup="mcp_alone")), "exact_sel")))
+    for s in ("mixed_smaller", "mixed_larger"):
+        e3c.append(dict(model=m, series="single-step tool requests, exact tool", setup=s, **req_rate_row(nb(sel(model=m, setup=s, kind="tool")), "exact_sel")))
     e3c.append(dict(model=m, series="tool requests", setup="single component", **req_rate_row(sel(exp="E2", model=m, setup="mcp_alone"), "target_sel")))
     for s in ["mixed_smaller", "mixed_larger"]:
         e3c.append(dict(model=m, series="tool requests", setup=s, **req_rate_row(sel(model=m, setup=s, kind="tool"), "target_sel")))
@@ -480,8 +511,8 @@ L = []
 w = L.append
 w("# Derived results\n")
 w(f"Generated by `analysis/analyze.py` from unchanged result files (hashes in `derived/manifest.json`). Seed {SEED}, {B} bootstrap resamples.\n")
-w("All rates are **designated-target selection within the observation window** (Claude Code: 3 turns in E1, 4 in E2/E3; Codex: one `exec` turn, no turn cap). Turn-limited runs stay in every denominator.\n")
-w("E1 uses the isolated rerun for Sonnet / caveman / alone (18 runs) in place of the original 18 runs of that folder.\n")
+w("All rates are **designated-target selection within the observation window** (Claude Code: 3 turns in E1, in the E3 skill requests and in E3b, 8 in E2 and the E3 tool requests; Codex: one `exec` turn, no turn cap). Turn-limited runs stay in every denominator.\n")
+w("Claude Code: the second collection of 2026-12-02 (METHODOLOGY.md §18). Codex: the runs of November 2026. The first collection of the Claude Code runs is analysed by `analysis/first_collection/analyze.py`.\n")
 w("## Audit\n")
 w("| Exp | Model | Setup | Access | Attempts | Retained | Infra failures | Turn-limited | ...without target | Exposure (init counts) |\n|---|---|---|---|---|---|---|---|---|---|")
 for a in audit: w(f'| {a["exp"]} | {a["model"]} | {a["setup"]} | {a["access"]}{"" if a["batch"]=="main" else " (excluded batch)"} | {a["attempts"]} | {a["retained"]} | {a["infra_failures"]} | {a["turn_limit"]} | {a["turn_limit_no_target"]} | {a["exposure_counts"]} |')
@@ -498,7 +529,7 @@ w("\nRuns without a raw log have only their result record: the selection fields 
 nj = [x for x in retained if x["batch"] == "main" and x["miss_class"] == "alt_not_judged"]
 njp = {(x["kind"], x["target"], x["i"], c) for x in nj for c in x["components"]}
 njc = Counter((x["exp"], x["model"], x["setup"]) for x in nj)
-w(f"Alternative ratings (`alt_judgments.json`) cover the alternatives selected in the first collection round. In the later rounds, {len(nj)} misses selected only alternatives that were never rated "
+w(f"Alternative ratings come from three blind rating batches (`alt_judgments.json`, `alt_judgments_2.json`, `alt_judgments_3.json`). {len(nj)} misses selected only alternatives that were never rated "
   f"({len(njp)} distinct request–alternative pairs): " + ", ".join(f"{e} {m} {s} {k}" for (e, m, s), k in sorted(njc.items())) +
   ". They are counted with the unassessable alternatives, never as equivalent, so rates that add equivalent alternatives are lower bounds for these setups.\n")
 w("## E1: designated-target skill selection\n")
@@ -509,7 +540,7 @@ for r in e1: w(f'| {r["model"]} | {r["setup"]} | {r["miss_alt_equivalent"]} | {r
 w("\nPaired changes (percentage points; same requests in both conditions):\n\n| Model | From → to | Change | Request-cluster 95% | Two-stage 95% | Requests worse / better |\n|---|---|---|---|---|---|")
 for r in e1p: w(f'| {r["model"]} | {r["from_setup"]} → {r["to_setup"]} | {100*r["diff"]:+.1f} | {100*r["req_lo"]:+.1f} to {100*r["req_hi"]:+.1f} | {100*r["skill_lo"]:+.1f} to {100*r["skill_hi"]:+.1f} | {r["requests_worse"]} / {r["requests_better"]} |')
 w("\nGPT `alone` selected the target in 120/120 runs, and so did GPT-6 Sol in `alone` and `pack20`. Resampling cannot produce a failure from all-success data, so those bootstrap intervals are degenerate; the Wilson interval (96.9–100%) is the one to quote.\n")
-w("Haiku and Sonnet ran each request three times per setup (360 runs); Fable, GPT and GPT-6 Sol ran it once (120 runs). Fable ran every request in a fresh copy of its folder.\n")
+w("Every configuration ran each request once per setup (120 runs). The Claude Code runs used Claude Code 2.1.332 from a plain-terminal environment, which lists 20 built-in skills, each in a fresh copy of its folder outside any git repository.\n")
 w("## E2: MCP tools only\n")
 w("| Model | Setup | Strict accepted tool | Rate | Req. 95% | Non-browser 15 targets | Browser 5: strict / capable server | Capable server (secondary) | Turn-limited (browser) | ToolSearch used |\n|---|---|---|---|---|---|---|---|---|---|")
 for r in e2: w(f'| {r["model"]} | {r["setup"]} | {r["strict"]}/{r["n"]} | {pc(r["strict_rate"])}% | {pc(r["strict_req_lo"])}–{pc(r["strict_req_hi"])} | {r["nonbrowser_strict"]}/{r["nonbrowser_n"]} ({pc(r["nonbrowser_rate"])}%) | {r["browser_strict"]} / {r["browser_capable_server"]} of {r["browser_n"]} | {pc(r["capable_server_rate"])}% | {r["turn_limit"]} ({r["turn_limit_browser"]}) | {r["toolsearch"]} |')
@@ -522,7 +553,7 @@ w("| Model | Setup | Requests | Strict target | Rate | Req. 95% | Overlapping se
 for r in e3: w(f'| {r["model"]} | {r["setup"]} | {r["kind"]} | {r["strict"]}/{r["n"]} | {pc(r["strict_rate"])}% | {pc(r["req_lo"])}–{pc(r["req_hi"])} | {r["overlapping_family_selected"]} | {r["builtin_only_completed"]} / {r["builtin_only_turn_limit"]} | {r["turn_limit"]} |')
 w("\nPaired changes:\n\n| Model | Comparison | Change | Req. 95% | Two-stage 95% |\n|---|---|---|---|---|")
 for r in e3p: w(f'| {r["model"]} | {r["comparison"]} | {100*r["diff"]:+.1f} | {100*r["req_lo"]:+.1f} to {100*r["req_hi"]:+.1f} | {100*r["skill_lo"]:+.1f} to {100*r["skill_hi"]:+.1f} |')
-w("\nThe single-skill baseline for the 20 Experiment 1 skills ran with a 3-turn cap; the mixed scenarios had 4. The cap difference favours the mixed scenarios.\n")
+w("\nThe single-skill baseline and the skill requests of the mixed scenarios both ran with a 3-turn cap.\n")
 w("Built-in actions in mixed-scenario skill misses: " + ", ".join(f"{k} {v}" for k, v in bi.most_common(8)) + ".\n")
 w("## Survey (expanded corpus, frozen)\n")
 w("```\n" + json.dumps(survey, indent=1) + "\n```\n")
