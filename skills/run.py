@@ -13,22 +13,22 @@ if os.environ.get("ONLY_TARGET"): jobs=[j for j in jobs if j[1]==os.environ["ONL
 jobs=[j for j in jobs if (j[0],j[1],j[2],j[4]) not in done]
 lock=threading.Lock(); f=open(out,"a")
 # ISOLATE=1: run each job in a fresh copy of its test folder, at a new path with the same folder name, and keep the raw
-# output. Claude Code keeps auto-memory per folder path (~/.claude/projects/<path>/memory); in the original E1 runs one
-# folder (Sonnet, caveman, alone) picked up a note saved by an earlier run, and its 18 runs were rerun with ISOLATE=1.
-# The copies must live outside this repo: newer Claude Code versions key auto-memory by git root, so a copy inside the
-# repo shares the repo's memory folder with every other run, and also loads the repo's CLAUDE.md. ISO_BASE defaults to
+# output. Claude Code keeps auto-memory per folder path (~/.claude/projects/<path>/memory), so runs sharing a folder
+# would load each other's notes. The copies must live outside this repo: inside a git repository Claude Code keys
+# auto-memory by the repository root, so every copy would share one memory folder, and it also loads the repository's
+# CLAUDE.md and tells the model about the branch and recent commits. ISO_BASE defaults to
 # a folder under /private/tmp, which is in no git repo and has no CLAUDE.md above it. Each run checks the memory path
 # Claude Code reports at startup, and a run whose memory folder is not its own is recorded as an error.
 ISO=os.environ.get("ISOLATE")
 ISO_BASE=os.environ.get("ISO_BASE","/private/tmp/closet_iso/envs")
 PROJ=os.path.join(os.path.expanduser("~"),".claude","projects")
-RAW=os.environ.get("RAW_DIR") or os.path.join(S,"raw_e1")
+RAW=os.environ.get("RAW_DIR") or os.path.join(S,"raw")
 E=os.environ.get("ENVS_DIR", os.path.join(os.path.dirname(S),"envs"))   # where build.py put the test folders
-# Options for the robustness checks of 2026-12-02 (METHODOLOGY.md §18); the defaults are the study's settings.
+#   CLEAN_ENV=1     start Claude Code with only HOME, PATH, USER and TERM set, as from a plain terminal (the study's
+#                   setting). Without it the run inherits the caller's environment; started from the Claude desktop app
+#                   or another Claude session (CLAUDE_CODE_ENTRYPOINT=claude-desktop), that adds 4 built-in skills and 3 tools.
 #   MAX_TURNS=<n>   turn limit (study: 3).   EFFORT=<level>   pass --effort (study: not passed, Claude Code sends "medium").
-#   CLEAN_ENV=1     start Claude Code with only HOME, PATH, USER and TERM set, as from a plain terminal. Without it the
-#                   run inherits the caller's environment; the study's runs were started from the Claude desktop app, whose
-#                   environment (CLAUDE_CODE_ENTRYPOINT=claude-desktop) adds 4 built-in skills and 3 tools.
+#                   The check runs of METHODOLOGY.md §11 change these two.
 MAX_TURNS=os.environ.get("MAX_TURNS","3"); EFFORT=os.environ.get("EFFORT")
 CHILD_ENV=dict({k:os.environ[k] for k in ("HOME","PATH","USER","TERM") if k in os.environ}, DISABLE_AUTOUPDATER="1") if os.environ.get("CLEAN_ENV") else None   # no auto-update: one Claude Code version per collection
 if not os.environ.get("ISOLATE"): print("WARNING: without ISOLATE=1 runs share a folder and its memory; the published runs use ISOLATE=1 CLEAN_ENV=1",file=sys.stderr)
@@ -48,9 +48,6 @@ def one(j):
     if ISO:
         iso=os.path.join(ISO_BASE,uuid.uuid4().hex[:12]); dst=os.path.join(iso,os.path.basename(cwd))
         shutil.copytree(cwd,dst,symlinks=True,ignore=shutil.ignore_patterns(".DS_Store")); cwd=dst   # .DS_Store: macOS may drop these into the folders
-        # SEED_MEMORY=<folder>: copy these memory notes into the run's own memory folder first (used only for the
-        # 2026-12-02 check of how much the shared memory folder changed the 25-27 November runs).
-        if os.environ.get("SEED_MEMORY"): shutil.copytree(os.environ["SEED_MEMORY"],os.path.join(proj_dir(cwd),"memory"))
     rec={"cond":c,"target":t,"i":i,"rep":rep,"model":model,"fired":[],"first_tool":None}
     try:
         cmd=["claude","-p",p,"--model",model,"--output-format","stream-json","--verbose","--setting-sources","project","--strict-mcp-config","--no-session-persistence","--max-turns",MAX_TURNS,"--disallowedTools","Bash"]

@@ -210,7 +210,7 @@ figure svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 <p>I needed two things: targets, and a crowd to hide them in.</p>
 <ul>
 <li><b>Targets:</b> 20 well-known skills (<a href="https://github.com/anthropics/skills">Anthropic’s</a> pdf, xlsx, pptx and docx, <a href="https://github.com/mattpocock/skills">Matt Pocock’s</a> tdd and grill-me, and others, full list in <a href="#appendix-a">Appendix A</a>) and 20 everyday MCP tools, such as creating a GitHub issue or getting a stock price.</li>
-<li><b>The crowd:</b> 1,000 other real skills, drawn at random from <a href="https://github.com/sickn33/agentic-awesome-skills">sickn33/agentic-awesome-skills</a>, and 771 other real tool definitions, making 791 tools from 73 servers (<a href="https://github.com/github/github-mcp-server">GitHub</a>, <a href="https://github.com/ChromeDevTools/chrome-devtools-mcp">Chrome DevTools</a>, <a href="https://github.com/microsoft/playwright-mcp">Playwright</a>, and 70 from <a href="https://github.com/icip-cas/LiveMCPBench">LiveMCPBench</a>).</li>
+<li><b>The crowd:</b> 1,000 other real skills, drawn at random from <a href="https://github.com/sickn33/agentic-awesome-skills">sickn33/agentic-awesome-skills</a>, and 771 other real tool definitions, making 791 tools from 71 servers (<a href="https://github.com/github/github-mcp-server">GitHub</a>, <a href="https://github.com/ChromeDevTools/chrome-devtools-mcp">Chrome DevTools</a>, <a href="https://github.com/microsoft/playwright-mcp">Playwright</a>, and 68 from <a href="https://github.com/icip-cas/LiveMCPBench">LiveMCPBench</a>).</li>
 </ul>
 <p>For each target an LLM wrote six realistic requests with no explicit invocation: no <code>/pdf</code>, no “use the pdf skill” (<a href="https://github.com/galinaalperovich/closet-full-of-skills/blob/main/skills/prompts.json">all requests</a>).</p>
 <p class="tcap"><span class="capn">Table 1.</span> Example requests. Every target had six like these.</p>
@@ -487,18 +487,16 @@ figure svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 </details>
 
 <details class="fold"><summary><h2 id="appendix-d">Appendix D: What this cost</h2></summary>
-<p class="tcap"><span class="capn">Table 9.</span> What the runs cost.</p>
+<p class="tcap"><span class="capn">Table 9.</span> What the runs in this post cost.</p>
 <div class="wrap"><table>
 <tr><th>Item</th><th class="n">Runs</th><th class="n">Cost</th></tr>
 <tr><td>GPT-6 Astra, skills experiment (OpenAI API)</td><td class="n">480</td><td class="n">$119.13</td></tr>
 <tr><td>GPT-6 Sol, skills experiment (OpenAI API)</td><td class="n">480</td><td class="n">$30.81</td></tr>
 <tr><td>GPT-6 Sol, MCP experiment (OpenAI API)</td><td class="n">480</td><td class="n">$35.79</td></tr>
 <tr><td>GPT-6 Sol, 1,020 skills with the maximum listing budget (OpenAI API)</td><td class="n">120</td><td class="n">$12.60</td></tr>
-<tr><td>GPT-6 runs not in these results: earlier attempts (OpenAI API)</td><td class="n">650</td><td class="n">$91.60</td></tr>
-<tr><td><b>Calculated API fees</b></td><td class="n">2,210</td><td class="n"><b>$289.93</b></td></tr>
+<tr><td><b>Calculated API fees</b></td><td class="n">1,560</td><td class="n"><b>$198.33</b></td></tr>
 <tr><td>Claude Code, the runs in these results: Haiku, Sonnet, Opus 5.5 and Fable 5.2 (my Claude subscription, API list price for reference)</td><td class="n">5,550</td><td class="n">$0 extra ($370.91 list)</td></tr>
 <tr><td>Claude Code, the four models at 1,020 skills with the full listing budget (same subscription)</td><td class="n">480</td><td class="n">$0 extra ($265.17 list)</td></tr>
-<tr><td>Claude Code, runs not in these results: earlier attempts and setup checks (same subscription)</td><td class="n">15,593</td><td class="n">$0 extra ($1,430.92 list)</td></tr>
 </table></div>
 <p>The GPT-6 figures are calculated from the token usage Codex reported, at OpenAI’s list prices (<a href="https://developers.openai.com/api/docs/models/gpt-6-astra.md">Astra</a>, <a href="https://developers.openai.com/api/docs/models/gpt-6-sol.md">Sol</a>, Sol’s cache-write price is not listed, and I assumed the same ratio as Astra’s), and not reconciled against the invoice (<a href="https://github.com/galinaalperovich/closet-full-of-skills/blob/main/analysis/derived/cost_by_batch.csv">per-batch breakdown</a>). The Claude Code list prices leave out the tool runs that I stopped as soon as the designated tool was called, because a stopped run reports no cost.</p>
 </details>

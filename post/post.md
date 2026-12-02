@@ -79,7 +79,7 @@ Between installing a skill and the skill doing its job there are four stages:
 I needed two things: targets, and a crowd to hide them in.
 
 - **Targets:** 20 well-known skills ([Anthropic’s](https://github.com/anthropics/skills) pdf, xlsx, pptx and docx, [Matt Pocock’s](https://github.com/mattpocock/skills) tdd and grill-me, and others, full list in [Appendix A](#appendix-a)) and 20 everyday MCP tools, such as creating a GitHub issue or getting a stock price.
-- **The crowd:** 1,000 other real skills, drawn at random from [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills), and 771 other real tool definitions, making 791 tools from 73 servers ([GitHub](https://github.com/github/github-mcp-server), [Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp), [Playwright](https://github.com/microsoft/playwright-mcp), and 70 from [LiveMCPBench](https://github.com/icip-cas/LiveMCPBench)).
+- **The crowd:** 1,000 other real skills, drawn at random from [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills), and 771 other real tool definitions, making 791 tools from 71 servers ([GitHub](https://github.com/github/github-mcp-server), [Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp), [Playwright](https://github.com/microsoft/playwright-mcp), and 68 from [LiveMCPBench](https://github.com/icip-cas/LiveMCPBench)).
 
 For each target an LLM wrote six realistic requests with no explicit invocation: no `/pdf`, no “use the pdf skill” ([all requests](https://github.com/galinaalperovich/closet-full-of-skills/blob/main/skills/prompts.json)).
 
@@ -413,7 +413,7 @@ Nakanishi’s [Scalable-Softmax](https://arxiv.org/abs/2501.19399) paper describ
 
 ## Appendix D: What this cost
 
-*Table 9. What the runs cost.*
+*Table 9. What the runs in this post cost.*
 
 | Item | Runs | Cost |
 |---|---|---|
@@ -421,11 +421,9 @@ Nakanishi’s [Scalable-Softmax](https://arxiv.org/abs/2501.19399) paper describ
 | GPT-6 Sol, skills experiment (OpenAI API) | 480 | $30.81 |
 | GPT-6 Sol, MCP experiment (OpenAI API) | 480 | $35.79 |
 | GPT-6 Sol, 1,020 skills with the maximum listing budget (OpenAI API) | 120 | $12.60 |
-| GPT-6 runs not in these results: earlier attempts (OpenAI API) | 650 | $91.60 |
-| **Calculated API fees** | 2,210 | **$289.93** |
+| **Calculated API fees** | 1,560 | **$198.33** |
 | Claude Code, the runs in these results: Haiku, Sonnet, Opus 5.5 and Fable 5.2 (my Claude subscription, API list price for reference) | 5,550 | $0 extra ($370.91 list) |
 | Claude Code, the four models at 1,020 skills with the full listing budget (same subscription) | 480 | $0 extra ($265.17 list) |
-| Claude Code, runs not in these results: earlier attempts and setup checks (same subscription) | 15,593 | $0 extra ($1,430.92 list) |
 
 The GPT-6 figures are calculated from the token usage Codex reported, at OpenAI’s list prices ([Astra](https://developers.openai.com/api/docs/models/gpt-6-astra.md), [Sol](https://developers.openai.com/api/docs/models/gpt-6-sol.md), Sol’s cache-write price is not listed, and I assumed the same ratio as Astra’s), and not reconciled against the invoice ([per-batch breakdown](https://github.com/galinaalperovich/closet-full-of-skills/blob/main/analysis/derived/cost_by_batch.csv)). The Claude Code list prices leave out the tool runs that I stopped as soon as the designated tool was called, because a stopped run reports no cost.
 

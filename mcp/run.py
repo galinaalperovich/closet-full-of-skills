@@ -104,7 +104,7 @@ def run_stream(cmd, cwd, is_hit, timeout=420):
     if timed[0]: raise subprocess.TimeoutExpired(cmd,timeout)
     return pr
 # LOAD_MAX=<n>: wait before starting a job while the 1-minute load average is above n. The mixed setups start up to
-# 73 stub servers per run, and 8 parallel runs once made the machine unresponsive. Default off.
+# 71 stub servers per run, and 8 parallel runs once made the machine unresponsive. Default off.
 LOAD_MAX=float(os.environ.get("LOAD_MAX","0"))
 def one(j):
     if STOP[0]: return {"skipped":True}
@@ -121,7 +121,7 @@ def one(j):
             cmd=["claude","-p",j["prompt"],"--model",model,"--output-format","stream-json","--verbose","--setting-sources","project","--strict-mcp-config","--no-session-persistence","--max-turns",os.environ.get("MAX_TURNS","4"),"--disallowedTools","Bash"]
             if cfg: cmd+=["--mcp-config",os.path.join(cwd,"_mcp.json")]
             # ALLOW_MCP=1: headless Claude Code denies MCP calls that are not allowed, so without it every MCP call gets a
-            # permission denial instead of the stub result (the first-round runs). The published runs used it.
+            # permission denial instead of the stub result. The published runs used it.
             if cfg and os.environ.get("ALLOW_MCP"): cmd+=["--allowedTools",",".join("mcp__"+s for s in cfg)]
             acc=set(j["accept"])
             def is_hit(l):

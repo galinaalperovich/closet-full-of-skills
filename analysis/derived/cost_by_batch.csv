@@ -7,10 +7,6 @@ E1,gpt,api_key,main,alone,120,3517402,1930046,1586543,31649,5971,0,23.3524,23.35
 E1,gpt,api_key,main,crowd1000,120,6557682,4118308,2438384,40921,7881,0,36.6541,36.6541,OpenAI list price applied to reported usage fields
 E1,gpt,api_key,main,crowd200,120,4973776,2703984,2268994,29471,6006,0,32.5479,32.5479,OpenAI list price applied to reported usage fields
 E1,gpt,api_key,main,pack20,120,4059593,2237141,1821633,31168,5425,0,26.5741,26.5741,OpenAI list price applied to reported usage fields
-E1,gpt,subscription,excluded_429_batch,alone,120,144919,114176,0,573,34,0,0.4503,0.0,"OpenAI list price applied to reported usage fields; ChatGPT plan, not billed per token"
-E1,gpt,subscription,excluded_429_batch,crowd1000,120,0,0,0,0,0,0,0,0.0,"OpenAI list price applied to reported usage fields; ChatGPT plan, not billed per token"
-E1,gpt,subscription,excluded_429_batch,crowd200,120,0,0,0,0,0,0,0,0.0,"OpenAI list price applied to reported usage fields; ChatGPT plan, not billed per token"
-E1,gpt,subscription,excluded_429_batch,pack20,120,0,0,0,0,0,0,0,0.0,"OpenAI list price applied to reported usage fields; ChatGPT plan, not billed per token"
 E1,gpt_sol,api_key,main,alone,120,5811530,4176102,1634084,89535,29032,0,5.8185,5.8185,OpenAI list price applied to reported usage fields
 E1,gpt_sol,api_key,main,crowd1000,120,11421600,8694667,2725313,120678,42313,2,9.7622,9.7622,OpenAI list price applied to reported usage fields
 E1,gpt_sol,api_key,main,crowd200,120,8529316,5996376,2531632,89901,29648,0,8.43,8.43,OpenAI list price applied to reported usage fields
@@ -31,9 +27,6 @@ E2,fable,subscription,main,mcp_alone,120,433742,,,,,,1.5852,0.0,"Claude Code tot
 E2,fable,subscription,main,mcp_crowd200,120,1174336,,,,,,4.1739,0.0,"Claude Code total_cost_usd estimate; Claude subscription, not billed per token"
 E2,fable,subscription,main,mcp_crowdall,120,2339741,,,,,,7.6646,0.0,"Claude Code total_cost_usd estimate; Claude subscription, not billed per token"
 E2,fable,subscription,main,mcp_pack20,120,842642,,,,,,3.205,0.0,"Claude Code total_cost_usd estimate; Claude subscription, not billed per token"
-E2,gpt,api_key,main,mcp_alone,120,7944806,5769552,2173742,41686,3431,0,35.0407,35.0407,OpenAI list price applied to reported usage fields
-E2,gpt,api_key,main,mcp_pack20,50,4328417,3261230,1066488,19245,2459,1,17.5616,17.5616,OpenAI list price applied to reported usage fields
-E2,gpt,subscription,main,mcp_pack20,5,554251,496256,0,1695,179,0,1.161,0.0,"OpenAI list price applied to reported usage fields; ChatGPT plan, not billed per token"
 E2,gpt_sol,api_key,main,mcp_alone,120,8874681,7414110,1458243,83733,32862,0,5.9704,5.9704,OpenAI list price applied to reported usage fields
 E2,gpt_sol,api_key,main,mcp_crowd200,120,19353965,17049256,2301475,109508,37352,18,10.2651,10.2651,OpenAI list price applied to reported usage fields
 E2,gpt_sol,api_key,main,mcp_crowdall,120,24083876,21399727,2680699,114637,36774,30,12.135,12.135,OpenAI list price applied to reported usage fields

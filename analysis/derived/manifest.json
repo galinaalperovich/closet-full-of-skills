@@ -1,26 +1,26 @@
 {
- "collection_date": "2026-12-02 (every Claude Code experiment, second collection); 2026-11-20 (GPT-6 Astra E1 and partial E2); 2026-11-25 to 2026-11-26 (GPT-6 Sol E1 and E2)",
+ "collection_date": "2026-12-02 (every Claude Code experiment); 2026-11-20 (GPT-6 Astra E1); 2026-11-25 to 2026-11-26 (GPT-6 Sol E1 and E2)",
  "seed": 20261120,
  "bootstrap_resamples": 2000,
  "files": [
   {
-   "file": "skills/haiku_c2.jsonl",
-   "sha256": "4012e3e3d3dd4c6bc5d90e28b8f2d82f98ff036c6bcfc84698f7304629137045",
+   "file": "skills/haiku.jsonl",
+   "sha256": "842bbdb87184397fbbb8a170aa9cdb63053b8cdbc5b9ccc9dc7722748614375c",
    "lines": 480
   },
   {
-   "file": "skills/sonnet_c2.jsonl",
-   "sha256": "76f147cc0d29d80b4dbf9106dd8183741c64342a986306c55895840be7e772a6",
+   "file": "skills/sonnet.jsonl",
+   "sha256": "c972aa8c94a6753474fddeaca6cb23a5d9ebca95b3e9fb1838141b52f83274fe",
    "lines": 480
   },
   {
-   "file": "skills/opus_c2.jsonl",
-   "sha256": "f820c3033a59069c4547cbf4cc71082df43b6004d778e05d0875c25d5127ff7e",
+   "file": "skills/opus.jsonl",
+   "sha256": "70cf61bd6c2c0e7f27cddf18fcf4598c61635262a611a3cfe839f9344773cf3f",
    "lines": 480
   },
   {
-   "file": "skills/fable_c2.jsonl",
-   "sha256": "7a2e5af9bb45837e5f84c65530d2183b6272e5868c8fca2e6046c0c8b83d4e2b",
+   "file": "skills/fable.jsonl",
+   "sha256": "358acf07bc9e76b18e37340d0d7727fb7f8c7b5926a2b8790791222bf1d88bed",
    "lines": 480
   },
   {
@@ -34,58 +34,43 @@
    "lines": 480
   },
   {
-   "file": "skills/gpt_subscription_failed.jsonl",
-   "sha256": "997b96102b7e19203846c85ba1db9b7cc2fbe7ee23121214b31876f0e19d3e0c",
+   "file": "mcp/haiku_tools.jsonl",
+   "sha256": "6360a0d2ccddcc3eb54b572b362105a52a4a5ff082baf985b48b7c2f026389b7",
+   "lines": 720
+  },
+  {
+   "file": "mcp/sonnet_tools.jsonl",
+   "sha256": "9c8fd74796ff6dc96235906612318469e63e21a641719810e84d0545991e39a9",
+   "lines": 720
+  },
+  {
+   "file": "mcp/opus_tools.jsonl",
+   "sha256": "1127d420fed7515b69fb18be87474cb4277c4d511a3734a21a0a034a150ac9c7",
+   "lines": 720
+  },
+  {
+   "file": "mcp/fable_tools.jsonl",
+   "sha256": "1453c0bcb202b157c9893ee34df079f9ee9652c54ea4f2595b1fe2025ead60c7",
    "lines": 480
   },
   {
-   "file": "mcp/gpt.jsonl",
-   "sha256": "ff5362fd1824470d583f23a74f4c2190afbfa5aedb6eec59c1ede3f1a4bbdfe7",
-   "lines": 175
-  },
-  {
-   "file": "mcp/gpt_sol.jsonl",
-   "sha256": "07e4860e9e26f2048b8ae113247a8a882cb125cacb4f05a546c2885d52ee3417",
-   "lines": 480
-  },
-  {
-   "file": "mcp/gpt_sol_round3.jsonl",
+   "file": "mcp/gpt_sol_tools.jsonl",
    "sha256": "d0b242a51e8197afbd6866f4f239481517dad97b441adc90d23d79507e2c7112",
    "lines": 480
   },
   {
-   "file": "mcp/haiku_c2_tools.jsonl",
-   "sha256": "a5b7f62da8cb363d787414997a39c873c9c3a2b205fb0f7b7f3c1087c88ce2ba",
-   "lines": 720
-  },
-  {
-   "file": "mcp/sonnet_c2_tools.jsonl",
-   "sha256": "1d6546a6e63f2abf798983ac7a99248184e94d0c97f4f0473b7c0dbb63c5f2e8",
-   "lines": 720
-  },
-  {
-   "file": "mcp/opus_c2_tools.jsonl",
-   "sha256": "561809a9f9fec3764893c70c6d1274f2c8b67c28ec3663914609a23040a0c8e9",
-   "lines": 720
-  },
-  {
-   "file": "mcp/fable_c2_tools.jsonl",
-   "sha256": "1076ee8987e0bfcacdd00b3d1930f5f8682bb3c317dc0cf740016dcf4bcdd993",
-   "lines": 480
-  },
-  {
-   "file": "mcp/haiku_c2_skillmix.jsonl",
-   "sha256": "d288592f131a23ba6983fd0a02d26ef39e71ac138b97c87ffb794ccf99b3a734",
+   "file": "mcp/haiku_skillmix.jsonl",
+   "sha256": "70d0da193f040b209c92faffda5153e0a6621628ddf28d41a168c09bd587aca3",
    "lines": 330
   },
   {
-   "file": "mcp/sonnet_c2_skillmix.jsonl",
-   "sha256": "eddea1ccf9fb0dfa02b74790fa17e7576804d5a4d6a3267b9585af2cee3d9a62",
+   "file": "mcp/sonnet_skillmix.jsonl",
+   "sha256": "7b4828a2e5efa2d878b212e4db0f433906af4d1f3c03c4d6af9808424f3705fe",
    "lines": 330
   },
   {
-   "file": "mcp/opus_c2_skillmix.jsonl",
-   "sha256": "32d06f4a914889152aaa36736a78e961b0f06705cc812f3f8c0767880a0f290d",
+   "file": "mcp/opus_skillmix.jsonl",
+   "sha256": "654ac0988dd6d0118b551ff8a376d0a08a5641cacf4c8d589a86d1a51b268836",
    "lines": 330
   },
   {
@@ -110,13 +95,13 @@
   },
   {
    "file": "skills/build.py",
-   "sha256": "9401152cdf62ac9b829bd4fa3674fc2fac64063d1053f10245bb2c5cdd7492c2",
+   "sha256": "bbfdeead2480b7444ecf31628b0ec04e9977257006fba149b71d69493679c31a",
    "lines": 45
   },
   {
    "file": "skills/run.py",
-   "sha256": "c826ff26f642239ee99db6e645696298ccd2ff5f845d2e4074bd0abf028d1a0c",
-   "lines": 99
+   "sha256": "5b97286416771930c48ad6225e21930c5545b6910ebcb7a29cf718f8a4e3a042",
+   "lines": 96
   },
   {
    "file": "skills/run_codex.py",
@@ -130,7 +115,7 @@
   },
   {
    "file": "mcp/run.py",
-   "sha256": "fb7abbd112fe960a89fd37e94e2a61adeaef580e7a686c4329a17eb8c673b96a",
+   "sha256": "8dc9d054cada85b9cd5db661941724effdb3f16223c0c2f6f6a36a1fae64ed3e",
    "lines": 208
   },
   {
@@ -200,82 +185,72 @@
   },
   {
    "file": "analysis/analyze.py",
-   "sha256": "3bcf9e21fbd3d8c31ae04a210f548128627ea88af2bdafd8a8f4896aa729073c",
-   "lines": 569
+   "sha256": "055e88a2d30c3779ca4fba0ebd9be40936ea137e252a04fc3592b6d257b49253",
+   "lines": 561
   },
   {
-   "file": "skills/sonnet_v332_control.jsonl",
-   "sha256": "e23cf9c008d07698a62760e4393fcae3b7c4afe08f237693742765515963cda4",
-   "lines": 480
+   "file": "skills/checks/baseline_desktop_opus.jsonl",
+   "sha256": "74461f0c6a4b85f789b21f02f113e89c02d18d33d41c3b4d6469971d2825ccc7",
+   "lines": 240
   },
   {
-   "file": "skills/opus.jsonl",
-   "sha256": "705bc40703a485cdce190b8814982ef10cda5a8c11625ed39349b93cb28b5722",
-   "lines": 480
-  },
-  {
-   "file": "skills/memtest_sonnet_seeded.jsonl",
-   "sha256": "b9f66cecec9bf4c797ac03c09aeb4158a8463f4d5df05fab065901ce0307fbbc",
-   "lines": 120
-  },
-  {
-   "file": "skills/memtest_sonnet_clean.jsonl",
-   "sha256": "01eeb83c5d220db1e030a0d20618839a1fddb77e0365ec654af1aad84dd9e7c2",
-   "lines": 120
+   "file": "skills/checks/baseline_desktop_sonnet.jsonl",
+   "sha256": "920a668546e78c9db129aec550829f13eca9f25d1c639851392eb65dbb05488b",
+   "lines": 240
   },
   {
    "file": "skills/checks/cleanenv_opus_pack20.jsonl",
-   "sha256": "7e8c904df2d0d46384e9beae1d9e9e12249c966b0d55188beb06404564d1d0ca",
+   "sha256": "47e1e1c5da457fd2c3cbff2ee6ec010b5a834fd49fa66db1803f8e308068fcbe",
    "lines": 120
   },
   {
    "file": "skills/checks/cleanenv_sonnet_pack20.jsonl",
-   "sha256": "83087f2a94b029d3e60cd35b400ed5c2b3af1ea4f30bc6bf11badbd678c5da9c",
+   "sha256": "8979759a78627a86de0caa851fb19f43355bc571b226a87ccf3525c806dcacea",
    "lines": 120
   },
   {
    "file": "skills/checks/efforthigh_opus_pack20.jsonl",
-   "sha256": "776a4343f208d8cb697f4462accb2df244acc54f6d273ef789f90d00e5e3e977",
+   "sha256": "c83c69640e37a66acffa1dd8f86e205019281e8aae14a4856f92200907cd2564",
    "lines": 120
   },
   {
    "file": "skills/checks/turns8_opus_crowd1000.jsonl",
-   "sha256": "fcc47499489620ded4c8478b56e1d2ba4f4a32c52615eb78a4a6e9cfa712ed82",
+   "sha256": "62e2ca60567f786677dc501be36ef6bae520a9d048f5f8ddbd10ceedd3685129",
    "lines": 120
   },
   {
    "file": "skills/checks/turns8_sonnet_crowd1000.jsonl",
-   "sha256": "4c51124654b74f393e012fcd8c8577931fb1b8539aca5a795e06f47d2280387c",
+   "sha256": "3b539d2117cd77694c8f52b37b01b4687f9ea4269cb2eb6f852bd19cf733987b",
    "lines": 120
   },
   {
    "file": "listing/summary.csv",
-   "sha256": "f503daadfa2f6487b85ea2ad8590b325114cd32ca54c859ee9108901ee62684f",
-   "lines": 34
+   "sha256": "4661886a8f4a1a45177c636f919de218f05aa63df2ef5fd53d049b4e08b66ccb",
+   "lines": 24
   },
   {
    "file": "listing/targets.csv",
-   "sha256": "64fdd3cd1bd135a96f9fa5af5ec4a5ab6fd20a766e5004aacf4f08ef4e4803e5",
-   "lines": 661
+   "sha256": "0633d4e9372766da565fc59be92d10f6ded86754196775c2412051ce64426d1c",
+   "lines": 461
   },
   {
-   "file": "skills/e1_fullbudget_haiku_c2.jsonl",
-   "sha256": "f5283bdaf891c068d561972c820f05d838cf124572e4f9735c398342a795f22e",
+   "file": "skills/e1_fullbudget_haiku.jsonl",
+   "sha256": "0d9056df2bd4278f68e2eac70023e6f6c2f2aa5c183539ba035970e34ec5fcee",
    "lines": 120
   },
   {
-   "file": "skills/e1_fullbudget_sonnet_c2.jsonl",
-   "sha256": "892b4ba80f817f81c6212537305c20fc468863900f54b7d5cae9bc4196182a2f",
+   "file": "skills/e1_fullbudget_sonnet.jsonl",
+   "sha256": "a632b528cf24cce63d6783a8a1b9e2b3c8d8312c02c5c3d193b9d71323e39718",
    "lines": 120
   },
   {
-   "file": "skills/e1_fullbudget_opus_c2.jsonl",
-   "sha256": "b68f69513ed8302969c035d2a22907625adb4649a00fb8a355e87133060ef1b2",
+   "file": "skills/e1_fullbudget_opus.jsonl",
+   "sha256": "95bc70b31f344e844993b960299d1f071e8a6955810156b1577f1a7d1395dc89",
    "lines": 120
   },
   {
-   "file": "skills/e1_fullbudget_fable_c2.jsonl",
-   "sha256": "d8e4120ac742c93ebd88b4f2786d918150e5a598d564aed0da03344ac3df9356",
+   "file": "skills/e1_fullbudget_fable.jsonl",
+   "sha256": "5d1a227c82ebcec2896928ccf3afa7d1fdd63b7e0d94930d87cfee1aceb05d7a",
    "lines": 120
   },
   {

@@ -1,7 +1,7 @@
 #!/bin/zsh
-# The second collection of the Claude Code runs (2 December 2026), as it was run. METHODOLOGY.md §18.
+# The Claude Code runs of the study (2 December 2026), as they were run. METHODOLOGY.md §2.
 #
-#   ./collect_claude.sh [OUT_DIR]        # default: results_c2/   (about 6,000 runs; see README "What it costs")
+#   ./collect_claude.sh [OUT_DIR]        # default: results/   (about 6,000 runs; see README "What it costs")
 #
 # Protocol, the same for every run:
 #   * CLEAN_ENV=1  Claude Code is started with only HOME, PATH, USER and TERM set, as from a plain terminal, and with
@@ -12,7 +12,7 @@
 #   * The skill listing is captured (no model called) before, between and after the runs.
 # The runners resume from the output files, so the script can be restarted. Never point it at the shipped result files.
 cd "$(dirname "$0")"
-O=${1:-results_c2}; R=$O/raw; CAP=$O/captures
+O=${1:-results}; R=$O/raw; CAP=$O/captures
 mkdir -p $O
 export CLEAN_ENV=1 ISOLATE=1
 log() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
@@ -30,7 +30,7 @@ print(f"   requests {tot}, still failing {bad}")
 sys.exit(1 if tot==0 or bad/tot>0.10 else 0)
 PY
 }
-capture() { env -i HOME="$HOME" PATH="$PATH" USER="$USER" TERM=xterm DISABLE_AUTOUPDATER=1 MODEL=sonnet TAG=-c2-$1 ONLY=$2 ${3:+SLASH_COMMAND_TOOL_CHAR_BUDGET=$3} python3 listing/capture.py $CAP claude >/dev/null 2>&1; log "listing captured: $1"; }
+capture() { env -i HOME="$HOME" PATH="$PATH" USER="$USER" TERM=xterm DISABLE_AUTOUPDATER=1 MODEL=sonnet TAG=-$1 ONLY=$2 ${3:+SLASH_COMMAND_TOOL_CHAR_BUDGET=$3} python3 listing/capture.py $CAP claude >/dev/null 2>&1; log "listing captured: $1"; }
 E1SETS=pack20,crowd200,crowd1000
 log "claude version: $(claude --version)"
 capture before-e1 $E1SETS

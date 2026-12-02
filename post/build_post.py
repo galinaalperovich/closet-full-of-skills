@@ -60,7 +60,7 @@ L = {
  "vaswani": "https://arxiv.org/abs/1706.03762", "lost": "https://arxiv.org/abs/2307.03172", "ruler": "https://arxiv.org/abs/2404.06654",
  "nolima": "https://arxiv.org/abs/2502.05167", "rot": "https://research.trychroma.com/context-rot", "ssmax": "https://arxiv.org/abs/2501.19399",
  "ctxeng": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "repo": "https://github.com/galinaalperovich/closet-full-of-skills", "fitroom": "https://github.com/galinaalperovich/fitting-room-skill", "fitdemo": "https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/", "r_meth": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/METHODOLOGY.md", "r_listing": "https://github.com/galinaalperovich/closet-full-of-skills/tree/main/listing",
- "r_follow": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/FOLLOWUP_PROTOCOL.md", "r_prompts": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/skills/prompts.json", "r_judge": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/analysis/alt_judge_prompt.md",
+ "r_prompts": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/skills/prompts.json", "r_judge": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/analysis/alt_judge_prompt.md",
  "r_cost": "https://github.com/galinaalperovich/closet-full-of-skills/blob/main/analysis/derived/cost_by_batch.csv", "contextbolt": "https://contextbolt.com/blog/too-many-mcp-servers/", "uber": "https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/", "skills_mcp": "https://claude.com/resources/articles/skills-over-mcp-tasks-and-more", "davila7": "https://github.com/davila7/claude-code-templates",
  "i81081": "https://github.com/anthropics/claude-code/issues/81081", "i56710": "https://github.com/anthropics/claude-code/issues/56710", "i64606": "https://github.com/anthropics/claude-code/issues/64606",
  "i10768": "https://github.com/anthropics/claude-code/issues/10768", "c19679": "https://github.com/openai/codex/issues/19679", "r_cc": "https://www.reddit.com/r/ClaudeCode/comments/1qo0s2b/",
@@ -87,7 +87,6 @@ E2P = {(r["model"], r["from_setup"], r["to_setup"], r["subset"]): r for r in rdv
 E3 = {(r["model"], r["setup"], r["kind"]): r for r in rdv("e3_mixed_rates.csv")}
 E3P = {(r["model"], r["comparison"]): r for r in rdv("e3_paired.csv")}
 EC = {(r["model"], r["series"], r["setup"]): r for r in rdv("e3_chart_rates.csv")}
-BRW = {(r["model"], r["setup"]): r for r in rdv("raw_browser.csv")}
 CM = ("haiku", "sonnet", "opus")               # Claude Code models that also ran the mixed setups
 C3 = ("haiku", "sonnet", "opus", "fable")      # Claude Code models with the skills and MCP experiments
 T4 = ("haiku", "sonnet", "opus", "fable", "gpt_sol")   # configurations with the complete MCP experiment
@@ -167,32 +166,23 @@ def MX(m, st="crowd1000"):   # misses: total, no skill and finished, no skill an
     return dict(n=g("n") - g("target_selected"), done=g("miss_no_skill_completed"), tl=g("miss_no_skill_turn_limit"),
                 none=g("miss_no_skill_completed") + g("miss_no_skill_turn_limit"), read=g("miss_read_target_file"))
 READ_ALL = {m: sum(int(E1[(m, st)]["miss_read_target_file"]) for st in ("alone", "pack20", "crowd200", "crowd1000")) for m in C3}
-CC_BUILTIN = {r["n_skills"] for r in [json.loads(l) for l in open(os.path.join(B, "..", "skills", "sonnet_c2.jsonl"))] if r["cond"] == "alone"}
+CC_BUILTIN = {r["n_skills"] for r in [json.loads(l) for l in open(os.path.join(B, "..", "skills", "sonnet.jsonl"))] if r["cond"] == "alone"}
 assert len(CC_BUILTIN) == 1; CC_BUILTIN = CC_BUILTIN.pop() - 1
-CC_VERSION = {r["cc_version"] for m in C3 for r in [json.loads(l) for l in open(os.path.join(B, "..", "skills", f"{m}_c2.jsonl"))]}
+CC_VERSION = {r["cc_version"] for m in C3 for r in [json.loads(l) for l in open(os.path.join(B, "..", "skills", f"{m}.jsonl"))]}
 assert len(CC_VERSION) == 1; CC_VERSION = CC_VERSION.pop()
-# Earlier Claude Code runs kept in the repo (analysis/first_collection/); not used in the post
-_fc = {(r["model"], r["setup"]): r for r in csv.DictReader(open(os.path.join(B, "..", "analysis", "first_collection", "derived", "e1_rates.csv")))}
-FCR = lambda m, s: P(_fc[(m, s)]["rate"])
 E1SET = ("alone", "pack20", "crowd200", "crowd1000")
-E1LINE = lambda m, src=None: LIST((E1R(m, st) if src is None else src(m, st)) + "%" for st in E1SET)
-# Check runs (skills/checks/): 120 requests each, compared with the first collection's Opus and Sonnet runs of the same day,
-# which used the same folders and Claude Code version from the desktop app's environment
+_inv = json.load(open(os.path.join(B, "..", "mcp", "tools_inventory.json")))
+N_SERVERS = sum(1 for ts in _inv.values() if ts); assert sum(len(ts) for ts in _inv.values()) == 791   # servers that have tools
+E1LINE = lambda m: LIST(E1R(m, st) + "%" for st in E1SET)
 def _jl(*a): return [json.loads(l) for l in open(os.path.join(B, "..", *a))]
-_rate = lambda rs: round(100 * sum(r["hit"] for r in rs) / len(rs))
-CHK = {k: _rate(_jl("skills", "checks", f)) for k, f in (("env_opus", "cleanenv_opus_pack20.jsonl"), ("env_sonnet", "cleanenv_sonnet_pack20.jsonl"),
-       ("effort_opus", "efforthigh_opus_pack20.jsonl"), ("turns_opus", "turns8_opus_crowd1000.jsonl"), ("turns_sonnet", "turns8_sonnet_crowd1000.jsonl"))}
-CHK_BASE = {"opus20": _rate([r for r in _jl("skills", "opus.jsonl") if r["cond"] == "pack20"]), "sonnet20": _rate([r for r in _jl("skills", "sonnet_v332_control.jsonl") if r["cond"] == "pack20"]),
-            "opus1k": _rate([r for r in _jl("skills", "opus.jsonl") if r["cond"] == "crowd1000"]), "sonnet1k": _rate([r for r in _jl("skills", "sonnet_v332_control.jsonl") if r["cond"] == "crowd1000"])}
-_mt = {a: _jl("skills", f"memtest_sonnet_{a}.jsonl") for a in ("seeded", "clean")}
-MEMT = {a: _rate(rs) for a, rs in _mt.items()}
+# Check runs (skills/checks/, analysis/derived/checks_paired.csv): one setting changed at a time, 120 requests each
 _ck = {(r["check"], r["model"]): r for r in rdv("checks_paired.csv")}
 _ckp = lambda c, m: int(f'{100 * float(_ck[(c, m)]["diff"]):.0f}')
 CK_PTS = {"env_opus": _ckp("plain-terminal environment", "opus"), "env_sonnet": _ckp("plain-terminal environment", "sonnet"),
           "effort": _ckp("--effort high", "opus"), "turns": _ckp("8 turns", "opus")}
 assert _ckp("8 turns", "sonnet") == CK_PTS["turns"]   # "for both"
 assert all(float(_ck[("plain-terminal environment", m)]["req_lo"]) > 0 for m in ("opus", "sonnet")) and float(_ck[("--effort high", "opus")]["req_lo"]) > 0
-assert all(float(_ck[(c, m)]["req_lo"]) < 0 for c, m in (("8 turns", "opus"), ("8 turns", "sonnet"), ("shared memory notes copied in", "sonnet")))   # "within noise", "no clear difference"
+assert all(float(_ck[("8 turns", m)]["req_lo"]) < 0 for m in ("opus", "sonnet"))   # "a gain within noise"
 # Guards for relationships the prose states in words (the build stops if the data no longer supports them)
 _PAIR = {(r["model"], r["from_setup"], r["to_setup"]): r for r in rdv("e1_paired.csv")}
 for _m in ("haiku", "sonnet", "opus"):   # "95% CIs exclude zero from 20 skills on for Haiku, Sonnet and Opus"
@@ -204,7 +194,7 @@ for _st in E1SET:                        # "at every size the order was Haiku, S
 assert float(_PAIR[("fable", "alone", "pack20")]["req_hi"]) < 0     # "even Fable lost a little at 20" (request-level CI)
 def _gap(a, b, st):   # request-cluster 95% interval of model a minus model b in one setup (same requests), seed as in the analysis
     import random as _r
-    ra = {(r["target"], r["i"]): r["hit"] for r in _jl("skills", f"{a}_c2.jsonl") if r["cond"] == st}; rb = {(r["target"], r["i"]): r["hit"] for r in _jl("skills", f"{b}_c2.jsonl") if r["cond"] == st}
+    ra = {(r["target"], r["i"]): r["hit"] for r in _jl("skills", f"{a}.jsonl") if r["cond"] == st}; rb = {(r["target"], r["i"]): r["hit"] for r in _jl("skills", f"{b}.jsonl") if r["cond"] == st}
     k = sorted(ra); rnd = _r.Random(20261120); d = sorted(sum(ra[x] - rb[x] for x in [rnd.choice(k) for _ in k]) / len(k) for _ in range(2000))
     return d[49], d[1949]
 _gaps = {st: _gap("opus", "sonnet", st) for st in E1SET}
@@ -239,13 +229,9 @@ CB = rdv("cost_by_batch.csv")
 _cost = lambda m, exp: sum(float(r["list_price_usd"]) for r in CB if r["model"] == m and r["exp"] == exp and r["batch"] == "main")
 _runs = lambda m, exp: sum(int(r["attempts"]) for r in CB if r["model"] == m and r["exp"] == exp and r["batch"] == "main")
 SOL_E1, SOL_E2 = _cost("gpt_sol", "E1"), _cost("gpt_sol", "E2")
+ASTRA_E1 = _cost("gpt", "E1")
 SOL_FB = 12.60   # e1_fullbudget_gpt_sol.jsonl, from reported token usage at list prices
-SOL_E2_FIRST = 39.00   # the first GPT-6 Sol MCP run (mcp/gpt_sol.jsonl), replaced by the third round
 _EXPS = ("E1", "E2", "E3", "E3b")
-# The first collection of the Claude Code runs and its checks (METHODOLOGY.md §18.6): 4,020 + 960 + 1,530 + 480 + 720 + 2,130 +
-# 5,153 runs at $144.56 + $113.95 + $181.71 + $264.07 + $55.83 + $271.96 + $327.54 list, plus the 600 check runs in skills/checks/
-FIRST_RUNS = 4020 + 960 + 1530 + 480 + 720 + 2130 + 5153 + sum(len(_jl("skills", "checks", f)) for f in os.listdir(os.path.join(B, "..", "skills", "checks")))
-FIRST_COST = 144.56 + 113.95 + 181.71 + 264.07 + 55.83 + 271.96 + 327.54 + sum(r["cost"] for f in os.listdir(os.path.join(B, "..", "skills", "checks")) for r in _jl("skills", "checks", f))
 C2_COST = {m: sum(_cost(m, e) for e in _EXPS) for m in C3}; C2_RUNS = {m: sum(_runs(m, e) for e in _EXPS) for m in C3}
 _mcprow = lambda cls, lab, st: f'<tr{cls}><td>{lab}</td>' + "".join(f'<td class="n">{mcp_cell(m, st)}</td>' for m in T4) + "</tr>"
 T_MCP = ('<div class="wrap"><table>\n<tr><th>Tools installed</th>' + "".join(f'<th class="n">{MNAME[m]}</th>' for m in T4) + "</tr>\n"
@@ -271,7 +257,7 @@ def _T_MIX():
     r += _mixrow("791 tools, no skills (Result 3)", dash + [NB(m, "mcp_crowdall") + "%" for m in CM])
     return h + r + "</table></div>"
 T_MIX = _T_MIX()
-_smx = {m: [r for r in _jl("mcp", f"{m}_c2_skillmix.jsonl") if r["env"].startswith("mixed")] for m in CM}
+_smx = {m: [r for r in _jl("mcp", f"{m}_skillmix.jsonl") if r["env"].startswith("mixed")] for m in CM}
 _e1t = {t for t, *_ in SK20}
 MIX20 = {(m, e): P(sum(r["hit_strict"] for r in _smx[m] if r["env"] == e and r["target"] in _e1t) / sum(1 for r in _smx[m] if r["env"] == e and r["target"] in _e1t)) for m in CM for e in ("mixed_typical", "mixed_heavy")}
 MIX20_A = LIST(MIX20[(m, "mixed_typical")] + "%" for m in CM); MIX20_B = LIST(MIX20[(m, "mixed_heavy")] + "%" for m in CM)
@@ -293,9 +279,9 @@ FLAT_CI = max(abs(round(100 * float(r[k]))) for r in _f for k in ("req_lo", "req
 # What the model saw: the captured skill listings (listing/capture.py, listing/analyze_listing.py)
 LD = os.path.join(B, "..", "listing")
 LS = {(r["harness"], r["setup"]): r for r in csv.DictReader(open(os.path.join(LD, "summary.csv")))}
-CCL = "claude-c2-end"   # Claude Code listings captured at the end of the second collection (identical before and after its skills runs)
+CCL = "claude-end"   # Claude Code's listing, captured at the end of the runs (the captures before and after the skills runs list the same)
 for _st in ("pack20", "crowd200", "crowd1000"):
-    assert all(LS[(h, _st)][k] == LS[(CCL, _st)][k] for h in ("claude-c2-before-e1", "claude-c2-after-e1") for k in ("entries", "entries_with_description", "targets_with_description_names")), _st
+    assert all(LS[(h, _st)][k] == LS[(CCL, _st)][k] for h in ("claude-before-e1", "claude-after-e1") for k in ("entries", "entries_with_description", "targets_with_description_names")), _st
 LT = list(csv.DictReader(open(os.path.join(LD, "targets.csv"))))
 _cx200 = sorted(int(r["desc_chars_shown"]) for r in LT if r["harness"] == "codex" and r["setup"] == "crowd200")
 CX200_CHARS = round(_cx200[len(_cx200) // 2], -1)                       # median description length Codex kept at ~220 skills
@@ -332,7 +318,7 @@ T_SEEN = f"""<div class="wrap"><table>
 </tbody></table></div>"""
 # The listing budget raised to its limit (e1_fullbudget_*.jsonl: 120 requests at 1,020 skills per model; captures in listing/)
 def _fb(m):
-    rs = [json.loads(l) for l in open(os.path.join(B, "..", "skills", f"e1_fullbudget_{m}.jsonl" if m == "gpt_sol" else f"e1_fullbudget_{m}_c2.jsonl"))]; rs = [r for r in rs if not r.get("error")]
+    rs = [json.loads(l) for l in open(os.path.join(B, "..", "skills", f"e1_fullbudget_{m}.jsonl"))]; rs = [r for r in rs if not r.get("error")]
     return rs
 FB = {m: _fb(m) for m in ("haiku", "sonnet", "opus", "fable", "gpt_sol")}
 FBR = lambda m: f'{round(100 * sum(r["hit"] for r in FB[m]) / len(FB[m]))}%'
@@ -344,11 +330,11 @@ _fbl = [r for r in FB["gpt_sol"] if r["target"] in FB_CX_LISTED]; _fbn = [r for 
 FB_SOL_LISTED = f'{sum(r["hit"] for r in _fbl)} of {len(_fbl)}'; FB_SOL_UNLISTED = f'{sum(r["hit"] for r in _fbn)} of {len(_fbn)}'
 _cost1 = lambda rs: sum(r["cost"] for r in rs) / len(rs)
 def _basecost(m):
-    rs = [json.loads(l) for l in open(os.path.join(B, "..", "skills", f"{m}_c2.jsonl"))]; rs = [r for r in rs if r["cond"] == "crowd1000" and r.get("cost")]
+    rs = [json.loads(l) for l in open(os.path.join(B, "..", "skills", f"{m}.jsonl"))]; rs = [r for r in rs if r["cond"] == "crowd1000" and r.get("cost")]
     return _cost1(rs)
 FB_CX_LAST = "maxia"   # last installed skill in the captured listing at the maximum budget
 FB_COST = {m: (_basecost(m), _cost1(FB[m])) for m in C3}
-_rb = LS[("claude-c2-raised-budget", "crowd1000")]; assert _rb["entries"] == _rb["entries_with_description"]
+_rb = LS[("claude-raised-budget", "crowd1000")]; assert _rb["entries"] == _rb["entries_with_description"]
 RB_CHARS = round(int(_rb["listing_chars"]), -3)
 assert LS[(CCL, "mixed_typical")]["targets_with_description"] == LS[(CCL, "mixed_heavy")]["targets_with_description"] == LS[(CCL, "crowd200")]["targets_with_description"] == "20"
 assert int(LS[(CCL, "crowd1000")]["targets_with_description"]) < 10
@@ -378,15 +364,13 @@ T_TODO = f"""<div class="wrap"><table>
 </table></div>"""
 T_COST = f"""<div class="wrap"><table>
 <tr><th>Item</th><th class="n">Runs</th><th class="n">Cost</th></tr>
-<tr><td>GPT-6 Astra, skills experiment (OpenAI API)</td><td class="n">480</td><td class="n">$119.13</td></tr>
+<tr><td>GPT-6 Astra, skills experiment (OpenAI API)</td><td class="n">480</td><td class="n">${ASTRA_E1:.2f}</td></tr>
 <tr><td>GPT-6 Sol, skills experiment (OpenAI API)</td><td class="n">480</td><td class="n">${SOL_E1:.2f}</td></tr>
 <tr><td>GPT-6 Sol, MCP experiment (OpenAI API)</td><td class="n">480</td><td class="n">${SOL_E2:.2f}</td></tr>
 <tr><td>GPT-6 Sol, 1,020 skills with the maximum listing budget (OpenAI API)</td><td class="n">120</td><td class="n">${SOL_FB:.2f}</td></tr>
-<tr><td>GPT-6 runs not in these results: earlier attempts (OpenAI API)</td><td class="n">{170 + 480}</td><td class="n">${52.60 + SOL_E2_FIRST:.2f}</td></tr>
-<tr><td><b>Calculated API fees</b></td><td class="n">2,210</td><td class="n"><b>${171.73 + SOL_E1 + SOL_E2 + SOL_E2_FIRST + SOL_FB:.2f}</b></td></tr>
+<tr><td><b>Calculated API fees</b></td><td class="n">{480 * 3 + 120:,}</td><td class="n"><b>${ASTRA_E1 + SOL_E1 + SOL_E2 + SOL_FB:.2f}</b></td></tr>
 <tr><td>Claude Code, the runs in these results: Haiku, Sonnet, Opus 5.5 and Fable 5.2 (my Claude subscription, API list price for reference)</td><td class="n">{sum(C2_RUNS.values()):,}</td><td class="n">$0 extra (${sum(C2_COST.values()):.2f} list)</td></tr>
 <tr><td>Claude Code, the four models at 1,020 skills with the full listing budget (same subscription)</td><td class="n">{sum(len(FB[m]) for m in C3):,}</td><td class="n">$0 extra (${sum(r["cost"] for m in C3 for r in FB[m]):.2f} list)</td></tr>
-<tr><td>Claude Code, runs not in these results: earlier attempts and setup checks (same subscription)</td><td class="n">{FIRST_RUNS:,}</td><td class="n">$0 extra (${FIRST_COST:,.2f} list)</td></tr>
 </table></div>"""
 _sk = [E3P[(m, f"skill: single-skill baseline -> {st}")]["diff"] for m in CM for st in ("mixed_smaller", "mixed_larger")]
 _tl = [E3P[(m, f"tool nonbrowser: mcp_alone -> {st}")]["diff"] for m in CM for st in ("mixed_smaller", "mixed_larger")]
@@ -465,7 +449,7 @@ body = f"""
 <p>I needed two things: targets, and a crowd to hide them in.</p>
 <ul>
 <li><b>Targets:</b> 20 well-known skills ({A(L["anth_skills"], "Anthropic’s")} pdf, xlsx, pptx and docx, {A(L["mattpocock"], "Matt Pocock’s")} tdd and grill-me, and others, full list in <a href="#appendix-a">Appendix A</a>) and 20 everyday MCP tools, such as creating a GitHub issue or getting a stock price.</li>
-<li><b>The crowd:</b> 1,000 other real skills, drawn at random from {A(L["sickn33"], "sickn33/agentic-awesome-skills")}, and 771 other real tool definitions, making 791 tools from 73 servers ({A(L["ghmcp"], "GitHub")}, {A(L["cdt"], "Chrome DevTools")}, {A(L["pwmcp"], "Playwright")}, and 70 from {A(L["livemcp_gh"], "LiveMCPBench")}).</li>
+<li><b>The crowd:</b> 1,000 other real skills, drawn at random from {A(L["sickn33"], "sickn33/agentic-awesome-skills")}, and 771 other real tool definitions, making 791 tools from {N_SERVERS} servers ({A(L["ghmcp"], "GitHub")}, {A(L["cdt"], "Chrome DevTools")}, {A(L["pwmcp"], "Playwright")}, and {N_SERVERS - 3} from {A(L["livemcp_gh"], "LiveMCPBench")}).</li>
 </ul>
 <p>For each target an LLM wrote six realistic requests with no explicit invocation: no <code>/pdf</code>, no “use the pdf skill” ({A(L["r_prompts"], "all requests")}).</p>
 {tab_("Example requests. Every target had six like these.", T_EXAMPLES)}
@@ -657,7 +641,7 @@ body = f"""
 </details>
 
 <details class="fold"><summary><h2 id="appendix-d">Appendix D: What this cost</h2></summary>
-{tab_("What the runs cost.", T_COST)}
+{tab_("What the runs in this post cost.", T_COST)}
 <p>The GPT-6 figures are calculated from the token usage Codex reported, at OpenAI’s list prices ({A(L["price"], "Astra")}, {A(L["price_sol"], "Sol")}, Sol’s cache-write price is not listed, and I assumed the same ratio as Astra’s), and not reconciled against the invoice ({A(L["r_cost"], "per-batch breakdown")}). The Claude Code list prices leave out the tool runs that I stopped as soon as the designated tool was called, because a stopped run reports no cost.</p>
 </details>
 

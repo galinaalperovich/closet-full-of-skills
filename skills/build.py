@@ -36,7 +36,7 @@ for name,(d,w) in targets.items(): write(os.path.join(ROOT,"envs","alone",name),
 for cond,k in (("pack20",0),("crowd200",200),("crowd1000",1000)):
     b=os.path.join(ROOT,"envs",cond)
     # Write in a shuffled order. Claude Code's Glob lists files by modification time, so with the targets written
-    # first (as in the November folders) a broad file search showed the 20 targets ahead of every filler.
+    # first a broad file search would show the 20 targets ahead of every filler.
     items=[(name,d,w) for name,(d,w) in targets.items()]+[(x,*pool[x]) for x in names[:k]]
     random.Random(11).shuffle(items)
     for name,d,w in items: write(b,name,d,w)

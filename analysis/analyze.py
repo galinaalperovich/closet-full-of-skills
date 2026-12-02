@@ -20,14 +20,12 @@ import csv, gzip, hashlib, json, math, os, random, re, sys
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-# Claude Code: every experiment comes from the SECOND COLLECTION of 2026-12-02 (files named *_c2*): Haiku, Sonnet, Opus 5.5
-# and Fable 5.2 under one protocol (METHODOLOGY.md §18): Claude Code 2.1.332 started with a plain-terminal environment, every
-# run in a fresh folder outside any git repository with a memory folder of its own, one run per request, the four models
-# side by side within each setup. E1: 3 turns. E2 and the E3 tool requests: 8 turns, stopped at the accepted call
-# (mcp/*_c2_tools.jsonl). E3 skill requests and E3b: 3 turns (mcp/*_c2_skillmix.jsonl). No Fable E3.
-# The first collection (November 2026 and the first Opus runs) is analysed by analysis/first_collection/analyze.py.
-# Codex is unchanged: GPT-6 Astra E1 and its partial first-round E2 (2026-11-20); GPT-6 Sol E1 (2026-11-25) and E2 from the
-# third round (mcp/gpt_sol_round3.jsonl), which replaces its second-round E2 records.
+# Claude Code (Haiku, Sonnet, Opus 5.5, Fable 5.2): collected on 2026-12-02 under one protocol (METHODOLOGY.md §2):
+# Claude Code 2.1.332 started with a plain-terminal environment, every run in a fresh folder outside any git repository
+# with a memory folder of its own, one run per request, the four models side by side within each setup.
+#   E1: 3 turns (skills/<model>.jsonl). E2 and the E3 tool requests: 8 turns, stopped at the accepted call
+#   (mcp/<model>_tools.jsonl). E3 skill requests and E3b: 3 turns (mcp/<model>_skillmix.jsonl). No Fable E3.
+# Codex: GPT-6 Astra E1 (2026-11-20); GPT-6 Sol E1 (2026-11-25) and E2 (mcp/gpt_sol_tools.jsonl, 2026-11-25/26).
 OUT = os.path.join(HERE, "derived"); os.makedirs(OUT, exist_ok=True)
 SEED = 20261120; B = 2000
 P = lambda *a: os.path.join(ROOT, *a)
@@ -35,25 +33,21 @@ P = lambda *a: os.path.join(ROOT, *a)
 # ---------------------------------------------------------------- inputs + manifest
 CLAUDE4 = ("haiku", "sonnet", "opus", "fable")
 INPUTS = {
-    "E1": [(f"skills/{m}_c2.jsonl", "claude", m, "subscription") for m in CLAUDE4] +
+    "E1": [(f"skills/{m}.jsonl", "claude", m, "subscription") for m in CLAUDE4] +
           [("skills/gpt.jsonl", "codex", "gpt", "api_key"), ("skills/gpt_sol.jsonl", "codex", "gpt_sol", "api_key")],
-    "E1_excluded": [("skills/gpt_subscription_failed.jsonl", "codex", "gpt", "subscription")],
-    "R1": [("mcp/gpt.jsonl", "codex", "gpt", "by_line")],
-    "R2": [("mcp/gpt_sol.jsonl", "codex", "gpt_sol", "api_key")],
-    "R3": [("mcp/gpt_sol_round3.jsonl", "codex", "gpt_sol", "api_key")],
-    "C2T": [(f"mcp/{m}_c2_tools.jsonl", "claude", m, "subscription") for m in CLAUDE4],                  # E2 + E3 tool requests
-    "C2S": [(f"mcp/{m}_c2_skillmix.jsonl", "claude", m, "subscription") for m in CLAUDE4 if m != "fable"],  # E3 skill requests + E3b
+    "TOOLS": [(f"mcp/{m}_tools.jsonl", "claude", m, "subscription") for m in CLAUDE4] +                 # E2 + E3 tool requests
+             [("mcp/gpt_sol_tools.jsonl", "codex", "gpt_sol", "api_key")],
+    "SKILLMIX": [(f"mcp/{m}_skillmix.jsonl", "claude", m, "subscription") for m in CLAUDE4 if m != "fable"],  # E3 skill requests + E3b
 }
-E1_RERUN = lambda r: False   # first collection only (the Sonnet caveman rerun); nothing is superseded in the second
 OTHER = ["skills/prompts.json", "mcp/mcp_targets.json", "mcp/trending_skill_prompts.json", "mcp/tools_inventory.json",
          "skills/build.py", "skills/run.py", "skills/run_codex.py", "mcp/build.py", "mcp/run.py", "mcp/stub_server.py",
          "survey/scan.py", "survey/weight.py", "survey/report.py", "survey/scan.json", "survey/weight.json", "sources/source_commits.tsv",
          "analysis/alt_judge_input.json", "analysis/alt_judgments.json", "analysis/alt_judge_input_2.json", "analysis/alt_judgments_2.json",
          "analysis/alt_judge_input_3.json", "analysis/alt_judgments_3.json", "analysis/analyze.py",
-         "skills/sonnet_v332_control.jsonl", "skills/opus.jsonl", "skills/memtest_sonnet_seeded.jsonl", "skills/memtest_sonnet_clean.jsonl",
+         "skills/checks/baseline_desktop_opus.jsonl", "skills/checks/baseline_desktop_sonnet.jsonl",
          "skills/checks/cleanenv_opus_pack20.jsonl", "skills/checks/cleanenv_sonnet_pack20.jsonl", "skills/checks/efforthigh_opus_pack20.jsonl",
          "skills/checks/turns8_opus_crowd1000.jsonl", "skills/checks/turns8_sonnet_crowd1000.jsonl",
-         "listing/summary.csv", "listing/targets.csv"] + [f"skills/e1_fullbudget_{m}_c2.jsonl" for m in ("haiku", "sonnet", "opus", "fable")] + ["skills/e1_fullbudget_gpt_sol.jsonl"]
+         "listing/summary.csv", "listing/targets.csv"] + [f"skills/e1_fullbudget_{m}.jsonl" for m in ("haiku", "sonnet", "opus", "fable", "gpt_sol")]
 def sha(p):
     h = hashlib.sha256(); h.update(open(p, "rb").read()); return h.hexdigest()
 manifest = []
@@ -62,7 +56,7 @@ for grp in INPUTS.values():
         manifest.append({"file": f, "sha256": sha(P(f)), "lines": sum(1 for _ in open(P(f)))})
 for f in OTHER:
     if os.path.exists(P(f)): manifest.append({"file": f, "sha256": sha(P(f)), "lines": sum(1 for _ in open(P(f), errors="replace"))})
-json.dump({"collection_date": "2026-12-02 (every Claude Code experiment, second collection); 2026-11-20 (GPT-6 Astra E1 and partial E2); 2026-11-25 to 2026-11-26 (GPT-6 Sol E1 and E2)", "seed": SEED, "bootstrap_resamples": B, "files": manifest},
+json.dump({"collection_date": "2026-12-02 (every Claude Code experiment); 2026-11-20 (GPT-6 Astra E1); 2026-11-25 to 2026-11-26 (GPT-6 Sol E1 and E2)", "seed": SEED, "bootstrap_resamples": B, "files": manifest},
           open(os.path.join(OUT, "manifest.json"), "w"), indent=1)
 
 # ---------------------------------------------------------------- normalise records
@@ -118,11 +112,8 @@ for grp, items in INPUTS.items():
         for ln, l in enumerate(open(P(f))):
             rec = json.loads(l)
             acc = access if access != "by_line" else ("api_key" if "ts" not in rec else "subscription")
-            r = norm_e1(rec, harness, model, acc, f, ln) if grp.startswith("E1") else norm_mcp(rec, harness, model, acc, f, ln, {"R3": 8, "C2T": 8, "C2S": 3}.get(grp, 4))
-            if grp == "R1" and harness == "claude" and r["exp"] in ("E2", "E3"): continue   # replaced by the second round
-            if grp == "R2" and (r["exp"] == "E2" or (r["exp"] == "E3" and r["kind"] == "tool")): continue   # replaced by the third round
-            if grp == "E1" and E1_RERUN(r): SUPERSEDED.append(r); continue   # replaced by the isolated rerun
-            r["batch"] = "excluded_429_batch" if grp == "E1_excluded" else "main"
+            r = norm_e1(rec, harness, model, acc, f, ln) if grp.startswith("E1") else norm_mcp(rec, harness, model, acc, f, ln, {"TOOLS": 8, "SKILLMIX": 3}[grp])
+            r["batch"] = "main"
             r["infra_fail"] = r["term"] in ("api_error", "timeout", "harness_error", "unknown")
             attempts.append(r)
 seen = {}
@@ -324,7 +315,7 @@ for m in MODELS:
                            builtin_only_completed=sum(1 for r in rs if r["miss_class"] == "builtin_only" and r["term"] == "completed"),
                            builtin_only_turn_limit=sum(1 for r in rs if r["miss_class"] == "builtin_only" and r["term"] == "turn_limit")))
 write_csv("e3_mixed_rates.csv", e3)
-# paired: mixed skill requests vs single-skill baseline (E1 alone, 3 turns, for the 20; E3b sk_alone, 4 turns, for 5)
+# paired: mixed skill requests vs single-skill baseline (E1 alone for the 20, E3b sk_alone for the 5; 3 turns each)
 e3p = []
 for m in ["haiku", "sonnet", "opus"]:
     base = sel(exp="E1", model=m, setup="alone") + sel(exp="E3b", model=m, setup="sk_alone")
@@ -357,17 +348,18 @@ for m in MODELS:
         ra2, rb2 = sel(exp="E2", model=m, setup="mcp_alone"), sel(exp="E2", model=m, setup=b)
         if ra2 and rb2: pva.append(dict(experiment="E2 MCP tools", model=m, to_setup=b, **paired_row(ra2, rb2, "target_sel")))
 write_csv("paired_vs_alone.csv", pva)
-# ---------------------------------------------------------------- check runs between the two collections (METHODOLOGY.md §18.6)
-# 120 requests each, compared request by request with a baseline of the same day. Not part of the results tables.
+# ---------------------------------------------------------------- check runs (METHODOLOGY.md §11)
+# Three settings checked one at a time, 120 requests each, against baseline runs of the same day. The baselines and the
+# effort and turn checks were started from the Claude desktop app's environment; the environment check compares that
+# with the plain-terminal environment of the results. Not part of the results tables.
 def _jl(f): return [json.loads(l) for l in open(P(f))]
-_o, _s = _jl("skills/opus.jsonl"), _jl("skills/sonnet_v332_control.jsonl")
+_o, _s = _jl("skills/checks/baseline_desktop_opus.jsonl"), _jl("skills/checks/baseline_desktop_sonnet.jsonl")
 _cond = lambda rs, c: [r for r in rs if r["cond"] == c and not r.get("error")]
 CHECKS = [("plain-terminal environment", "opus", "pack20", "skills/checks/cleanenv_opus_pack20.jsonl", _cond(_o, "pack20")),
           ("plain-terminal environment", "sonnet", "pack20", "skills/checks/cleanenv_sonnet_pack20.jsonl", _cond(_s, "pack20")),
           ("--effort high", "opus", "pack20", "skills/checks/efforthigh_opus_pack20.jsonl", _cond(_o, "pack20")),
           ("8 turns", "opus", "crowd1000", "skills/checks/turns8_opus_crowd1000.jsonl", _cond(_o, "crowd1000")),
-          ("8 turns", "sonnet", "crowd1000", "skills/checks/turns8_sonnet_crowd1000.jsonl", _cond(_s, "crowd1000")),
-          ("shared memory notes copied in", "sonnet", "crowd1000", "skills/memtest_sonnet_seeded.jsonl", _jl("skills/memtest_sonnet_clean.jsonl"))]
+          ("8 turns", "sonnet", "crowd1000", "skills/checks/turns8_sonnet_crowd1000.jsonl", _cond(_s, "crowd1000"))]
 chk = []
 for what, m, setup, f, base in CHECKS:
     x = [r for r in _jl(f) if not r.get("error")]; pr = paired_row(base, x, "hit")
@@ -512,7 +504,7 @@ w = L.append
 w("# Derived results\n")
 w(f"Generated by `analysis/analyze.py` from unchanged result files (hashes in `derived/manifest.json`). Seed {SEED}, {B} bootstrap resamples.\n")
 w("All rates are **designated-target selection within the observation window** (Claude Code: 3 turns in E1, in the E3 skill requests and in E3b, 8 in E2 and the E3 tool requests; Codex: one `exec` turn, no turn cap). Turn-limited runs stay in every denominator.\n")
-w("Claude Code: the second collection of 2026-12-02 (METHODOLOGY.md §18). Codex: the runs of November 2026. The first collection of the Claude Code runs is analysed by `analysis/first_collection/analyze.py`.\n")
+w("Claude Code: collected on 2026-12-02. Codex: collected in November 2026 (METHODOLOGY.md §2).\n")
 w("## Audit\n")
 w("| Exp | Model | Setup | Access | Attempts | Retained | Infra failures | Turn-limited | ...without target | Exposure (init counts) |\n|---|---|---|---|---|---|---|---|---|---|")
 for a in audit: w(f'| {a["exp"]} | {a["model"]} | {a["setup"]} | {a["access"]}{"" if a["batch"]=="main" else " (excluded batch)"} | {a["attempts"]} | {a["retained"]} | {a["infra_failures"]} | {a["turn_limit"]} | {a["turn_limit_no_target"]} | {a["exposure_counts"]} |')

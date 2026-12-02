@@ -31,8 +31,6 @@ fable,mcp_crowd200,mcp_crowdall,all20,-0.025,-0.075,0.025,-0.1,0.0417,120,6,3
 fable,mcp_crowd200,mcp_crowdall,nonbrowser15,0.0,-0.0444,0.0444,-0.0667,0.0667,90,2,2
 fable,mcp_alone,mcp_crowdall,all20,-0.075,-0.1333,-0.025,-0.1667,-0.0083,120,10,1
 fable,mcp_alone,mcp_crowdall,nonbrowser15,-0.0556,-0.1111,0.0,-0.1444,0.0111,90,6,1
-gpt,mcp_alone,mcp_pack20,all20,-0.2407,-0.3519,-0.1481,-0.4815,-0.0556,54,13,0
-gpt,mcp_alone,mcp_pack20,nonbrowser15,-0.0833,-0.2083,0.0,-0.25,0.0,24,2,0
 gpt_sol,mcp_alone,mcp_pack20,all20,-0.15,-0.2167,-0.0917,-0.2917,-0.0417,120,18,0
 gpt_sol,mcp_alone,mcp_pack20,nonbrowser15,-0.1778,-0.2556,-0.1,-0.3444,-0.0333,90,16,0
 gpt_sol,mcp_pack20,mcp_crowd200,all20,0.05,-0.0083,0.1083,-0.025,0.1583,120,3,9

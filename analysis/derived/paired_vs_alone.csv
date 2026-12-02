@@ -41,8 +41,6 @@ E2 MCP single-step tools,fable,mcp_crowd200,-0.0556,-0.1111,-0.0111,-0.1333,0.0,
 E2 MCP tools,fable,mcp_crowd200,-0.05,-0.1,-0.0083,-0.1167,0.0,120,7,1
 E2 MCP single-step tools,fable,mcp_crowdall,-0.0556,-0.1111,0.0,-0.1444,0.0111,90,6,1
 E2 MCP tools,fable,mcp_crowdall,-0.075,-0.1333,-0.025,-0.1667,-0.0083,120,10,1
-E2 MCP single-step tools,gpt,mcp_pack20,-0.0833,-0.2083,0.0,-0.25,0.0,24,2,0
-E2 MCP tools,gpt,mcp_pack20,-0.2407,-0.3519,-0.1481,-0.4815,-0.0556,54,13,0
 E2 MCP single-step tools,gpt_sol,mcp_pack20,-0.1778,-0.2556,-0.1,-0.3444,-0.0333,90,16,0
 E2 MCP tools,gpt_sol,mcp_pack20,-0.15,-0.2167,-0.0917,-0.2917,-0.0417,120,18,0
 E2 MCP single-step tools,gpt_sol,mcp_crowd200,-0.1,-0.1667,-0.0444,-0.2333,0.0,90,9,0

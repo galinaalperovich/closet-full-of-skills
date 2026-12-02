@@ -21,4 +21,4 @@ Be consistent and conservative; do not reward an alternative just because it sha
 
 ---
 
-A third batch of 63 pairs, from the second collection of the Claude Code runs (2 December 2026), was rated the same way: `alt_judge_make_batch3.py` wrote `alt_judge_input_3.json`, and a separate agent with the prompt above (file names and count changed) wrote `alt_judgments_3.json` directly, without a rules file.
+The pairs were rated in three batches with this prompt (file names and counts changed): `alt_judge_input.json` (210 pairs), `alt_judge_input_2.json` (104) and `alt_judge_input_3.json` (63), giving `alt_judgments.json`, `alt_judgments_2.json` and `alt_judgments_3.json`. The first batch was recorded as rules in `alt_judge_rules.py`; the other two were written directly by the rater. `alt_judge_make_batch.py` lists any pair in the result files that has no rating yet (none, for the published data).

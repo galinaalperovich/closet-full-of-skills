@@ -18,19 +18,17 @@ I asked Claude Code and Codex natural requests that were written for one particu
 | Claude Code + Sonnet | 90% → 68% → 51% → 27% | 98% → 83% → 84% → 83% |
 | Claude Code + Opus 5.5 | 94% → 75% → 65% → 33% | 93% → 87% → 86% → 82% |
 | Claude Code + Fable 5.2 | 99% → 95% → 88% → 68% | 91% → 86% → 86% → 86% |
-| Codex + GPT-6 Astra | 100% → 99% → 83% → 10% | not in these results (a partial run with the first setup is kept in `mcp/gpt.jsonl`) |
+| Codex + GPT-6 Astra | 100% → 99% → 83% → 10% | not run |
 | Codex + GPT-6 Sol | 100% → 100% → 82% → 12% | 96% → 78% → 86% → 81% |
 
 The tool column counts the designated tool or one listed beforehand as equivalent. Counting only the exact designated tool: Haiku 84% → 79% → 68% → 57%; Sonnet 98% → 83% → 71% → 59%; Opus 93% → 87% → 72% → 62%; Fable 91% → 86% → 73% → 62%; GPT-6 Sol 96% → 78% → 80% → 70%.
 
 **Skills + tools together** (E3, Haiku, Sonnet and Opus 5.5), from the single component to the smaller and the larger mix: skill requests 81% → 23% → 15% (Haiku), 91% → 75% → 65% (Sonnet) and 95% → 66% → 56% (Opus); single-step tool requests 84% → 78% → 76%, 98% → 80% → 79% and 93% → 78% → 76%.
 
-- **How the Claude Code runs were made.** 5,550 runs plus 480 raised-budget runs on 2 December 2026, all four models under one protocol: Claude Code 2.1.332 at its default medium effort, started with a plain-terminal environment, every run in a fresh folder outside any git repository with a memory folder of its own, one run per request, the four models side by side within each setup. `collect_claude.sh` is the script that ran it. See `METHODOLOGY.md` §18.
-- **The Codex runs** are from November 2026: GPT-6 Astra (E1) and GPT-6 Sol (E1 and E2).
-- **Earlier runs kept in the repo.** An earlier collection of the Claude Code experiments (November 2026, files without `_c2` in their names) was made with a different setup: started from the Claude desktop app, and partly in folders inside this git repository. It is not used in the results. It stays here with its own analysis (`analysis/first_collection/`), and `METHODOLOGY.md` §18.1 and §18.6 describe what differed and by how much.
-- **Listing budget raised.** Both harnesses have a setting for the skill listing budget (Claude Code: `skillListingBudgetFraction` or `SLASH_COMMAND_TOOL_CHAR_BUDGET`; Codex: `skills.max_context_tokens`, at most 10,000). With it at its limit, the 1,020-skill setup was run again, 120 requests per model: Haiku 11% → 14%, Sonnet 27% → 38%, Opus 5.5 33% → 43%, Fable 68% → 75%, GPT-6 Sol 12% → 41% (November). Claude Code then lists all 1,034 descriptions (about 187,000 characters per request); Codex lists 618 names, 9 of the 20 targets (captured in November, not published as rows of `listing/summary.csv`). See `METHODOLOGY.md` §16 and §18.
-- **What the model saw.** The skill listing each harness sends to the model was captured with a local stand-in server, without calling any model ([`listing/`](listing/)): for Claude Code before, between and after the second collection's runs, with identical results. At 20 skills both harnesses listed every description. At ~220 skills Claude Code kept 108 of 234 descriptions (all 20 targets). At 1,020 it kept 19 of 1,034 (6 of the targets), and Codex listed only 321 entries, alphabetically, with no descriptions: 3 of the 20 targets. Which descriptions Claude Code keeps depends on a usage record on the experimenter's machine. See `METHODOLOGY.md` §10 and §18.
-- 7,164 retained runs in the analysis: 5,550 Claude Code runs and 1,614 Codex runs (174 of them GPT-6 Astra's partial tool run, which the results tables do not use). On top of those there is one excluded, rate-limited GPT batch (`skills/gpt_subscription_failed.jsonl`).
+- **How the runs were made.** Claude Code: 5,550 runs plus 480 raised-budget runs on 2 December 2026, all four models under one protocol: Claude Code 2.1.332 at its default medium effort, started with a plain-terminal environment, every run in a fresh folder outside any git repository with a memory folder of its own, one run per request, the four models side by side within each setup. `collect_claude.sh` is the script that ran it. Codex (CLI 0.160.0): GPT-6 Astra (E1) and GPT-6 Sol (E1 and E2), in November 2026. See `METHODOLOGY.md` §2.
+- **Listing budget raised.** Both harnesses have a setting for the skill listing budget (Claude Code: `skillListingBudgetFraction` or `SLASH_COMMAND_TOOL_CHAR_BUDGET`; Codex: `skills.max_context_tokens`, at most 10,000). With it at its limit, the 1,020-skill setup was run again, 120 requests per model: Haiku 11% → 14%, Sonnet 27% → 38%, Opus 5.5 33% → 43%, Fable 68% → 75%, GPT-6 Sol 12% → 41%. Claude Code then lists all 1,034 descriptions (about 187,000 characters per request); Codex lists 618 names, 9 of the 20 targets (that capture is not among the rows of `listing/summary.csv`). See `METHODOLOGY.md` §9.
+- **What the model saw.** The skill listing each harness sends to the model was captured with a local stand-in server, without calling any model ([`listing/`](listing/)): for Claude Code before, between and after its runs, listing the same entries and descriptions each time. At 20 skills both harnesses listed every description. At ~220 skills Claude Code kept 108 of 234 descriptions (all 20 targets). At 1,020 it kept 19 of 1,034 (6 of the targets), and Codex listed only 321 entries, alphabetically, with no descriptions: 3 of the 20 targets. Which descriptions Claude Code keeps depends on a usage record on the experimenter's machine: with a clean record 8 of the targets are described at ~220 skills and none at 1,020. See `METHODOLOGY.md` §10.
+- 6,990 runs in the analysis: 5,550 Claude Code runs and 1,440 Codex runs, plus 600 raised-budget runs that the post reads directly.
 - What is measured is **selection of the designated component within the observation window**, not the quality of the answer.
 - Every rate and paired change has a 95% confidence interval (request-cluster bootstrap, 2,000 resamples, fixed seed; Wilson score interval where all runs succeeded) in `analysis/derived/`. See `METHODOLOGY.md` §8.
 - The full design, statistics, limitations and every number are in [`METHODOLOGY.md`](METHODOLOGY.md). Read it before you reuse a number.
@@ -40,13 +38,10 @@ The tool column counts the designated tool or one listed beforehand as equivalen
 ```bash
 pip install pyyaml                   # the only dependency (Python 3.9+)
 python3 analysis/analyze.py          # the published numbers: analysis/REPORT.md and analysis/derived/
-python3 analysis/first_collection/analyze.py   # the first collection (November), kept for the record: analysis/first_collection/
 git status --short analysis/         # expect no changes: you get the same tables
 ```
 
-`analysis/raw_checks.py` and `analysis/budget.py` belong to the first collection (round 2 raw-log checks, and the cost model of the follow-up plan); their outputs in `analysis/derived/` are unchanged from it.
-
-`analysis/derived/manifest.json` records the SHA-256 of every input. The result files (`*.jsonl`) are byte-identical to the ones the analysis was first run on. Only two kinds of file differ from my working copy: scripts whose machine-specific paths became environment variables, and `survey/scan.json`, where other people's home-folder names found by the survey scanner were replaced with `<user>`.
+`analysis/derived/manifest.json` records the SHA-256 of every input. The result files (`*.jsonl`) are as the runners wrote them, except that each record's `raw` path points to the published log folder. Raw logs had local paths, account data and my name removed (`METHODOLOGY.md` §13); scripts had machine-specific paths turned into environment variables; and in `survey/scan.json` other people's home-folder names found by the survey scanner were replaced with `<user>`.
 
 To rebuild the post and its figures:
 
@@ -82,7 +77,7 @@ python3 mcp/build.py      # E2/E3 -> envs2/  (MCP-only setups, trending skills a
 
 The whole Claude Code collection, as it was run (about 6,000 runs, 2 to 3 hours, see the costs below):
 ```bash
-./collect_claude.sh results_c2
+./collect_claude.sh results
 ```
 Single pieces:
 ```bash
@@ -98,7 +93,7 @@ CLEAN_ENV=1 ISOLATE=1 MAX_TURNS=3 ALLOW_MCP=1 PAR=2 ONLY_KIND=skill python3 mcp/
 CODEX_MODEL=gpt-6-sol CODEX_APPROVE_MCP=1 CODEX_WEB_SEARCH=disabled python3 mcp/run.py codex gpt-6-sol mcp results/gpt_sol_mcp.jsonl
 ```
 - **Always use `CLEAN_ENV=1 ISOLATE=1` for Claude Code.** Without them a run inherits whatever started it and the folder it sits in:
-  - Started from the Claude desktop app or from inside another Claude Code session, Claude Code gets extra built-in skills and tools, among them a live `Artifact` tool signed in as you. In my first collection an agent listed my private artifacts into a raw log.
+  - Started from the Claude desktop app or from inside another Claude Code session, Claude Code gets extra built-in skills and tools, among them a live `Artifact` tool signed in as you, which an agent can use to list your private artifacts into a raw log.
   - In a folder inside a git repository, Claude Code shares auto-memory across the whole repository, loads the repository's `CLAUDE.md`, and tells the model the branch, the modified files and the recent commits.
 - Run `mkdir results` first.
 - Useful environment variables:
@@ -114,9 +109,9 @@ CODEX_MODEL=gpt-6-sol CODEX_APPROVE_MCP=1 CODEX_WEB_SEARCH=disabled python3 mcp/
   - `CODEX_APPROVE_MCP=1`: pre-approve the stub servers in Codex. Without it, `approval_policy="never"` makes Codex refuse every MCP call.
   - `CODEX_WEB_SEARCH=disabled`: turn off Codex's built-in web search.
   - `RAW_DIR`: where raw event logs go (`mcp/raw` when unset).
-  - `ALLOW_MCP=1` (Claude Code): pre-approve the stub MCP servers. Without it, headless Claude Code refuses every MCP call, which is what happened in round 1.
+  - `ALLOW_MCP=1` (Claude Code): pre-approve the stub MCP servers. Without it, headless Claude Code refuses every MCP call.
   - `ISOLATE=1` (Claude Code, `skills/run.py` and `mcp/run.py`): run each job in a fresh copy of its test folder, made under `ISO_BASE` (default `/private/tmp/closet_iso/…`, outside any git repository, because inside one Claude Code shares auto-memory across the whole repository), so auto-memory starts empty every time, and keep the raw output. A run whose memory folder is not its own is recorded as an error. It does not reset Claude Code's global skill-usage record (`skillUsage` in `~/.claude.json`), which decides which descriptions survive in large listings (`METHODOLOGY.md` §10).
-  - `LOAD_MAX=<n>`: wait before starting a job while the 1-minute load average is above n. The mixed setups start up to 73 stub servers per run; 8 parallel runs once made a 10-core laptop unresponsive.
+  - `LOAD_MAX=<n>`: wait before starting a job while the 1-minute load average is above n. The larger setups start up to 71 stub servers per run; 8 parallel runs once made a 10-core laptop unresponsive.
   - `SKILL_REPOS`, `ENVS_DIR` and `ENVS2_DIR`: move the inputs and test folders.
   - `CODEX_MODEL`: the Codex model (`skills/run_codex.py`: the Codex default when unset; `mcp/run.py`: `gpt-6-astra` when unset).
   - `CODEX_EXTRA`: extra Codex config for `skills/run_codex.py` and `listing/capture.py`, separated by `;`, for example `skills.max_context_tokens=10000`.
@@ -137,12 +132,9 @@ CODEX_MODEL=gpt-6-sol CODEX_APPROVE_MCP=1 CODEX_WEB_SEARCH=disabled python3 mcp/
 | Claude Code, Opus 5.5 | about $0.07–0.28 | same subscription ($153.07 list for 1,530 runs) |
 | Claude Code, Fable 5.2 | about $0.15–0.43 | same subscription ($136.91 list for 960 runs) |
 | Claude Code, 1,020 skills with the full listing budget | $0.02 (Haiku) to $1.24 (Fable) | same subscription ($265.17 list for 480 runs, four models) |
-| Claude Code, the first collection and its checks | | same subscription ($1,430.92 list for 15,593 runs, not used in the results; `METHODOLOGY.md` §18.6) |
 | Codex + GPT-6 Astra, skills (E1) | $0.19–0.31 measured | $119.13 for 480 runs |
-| Codex + GPT-6 Astra, MCP alone / 20 tools, first setup | $0.29 / $0.35 measured | $52.60 for 170 API runs, not used in the results |
 | Codex + GPT-6 Sol, skills (E1) | $0.05–0.08 measured | $30.81 for 480 runs |
-| Codex + GPT-6 Sol, MCP (E2), round 3 | $0.05–0.10 measured | $35.79 for 480 runs |
-| Codex + GPT-6 Sol, MCP (E2), first run | $0.07–0.09 measured | $39.00 for 480 runs, not used in the results |
+| Codex + GPT-6 Sol, MCP (E2) | $0.05–0.10 measured | $35.79 for 480 runs |
 | Codex + GPT, mixed setups | about $1.5–2.2 **estimated** | not run |
 
 Most of a GPT run's cost is writing the prompt prefix (system prompt, skill listing, tool definitions) to the cache, because every run is a new session. Use `STOP_ON_429` and a spending limit on your API key.
@@ -156,8 +148,7 @@ Most of a GPT run's cost is writing the prompt prefix (system prompt, skill list
 
 ```
 ├── METHODOLOGY.md          design, measurement, statistics, all results, limitations
-├── collect_claude.sh       the script that ran the second collection of the Claude Code experiments
-├── FOLLOWUP_PROTOCOL.md    a costed plan to finish the study (a proposal, not results)
+├── collect_claude.sh       the script that ran every Claude Code experiment
 ├── THIRD_PARTY.md          licenses of the third-party material
 ├── skills/                 Experiment 1: skills only
 ├── mcp/                    Experiments 2, 3 and 3b: MCP tools only, trending skills, skills and tools mixed
@@ -175,45 +166,31 @@ Most of a GPT run's cost is writing the prompt prefix (system prompt, skill list
 |---|---|
 | `prompts.json` | The 20 target skills, 6 requests each |
 | `build.py`, `run.py`, `run_codex.py` | Build the four skill setups; run them in Claude Code; run them in Codex |
-| `haiku_c2.jsonl`, `sonnet_c2.jsonl`, `opus_c2.jsonl`, `fable_c2.jsonl` | **Claude Code results** (second collection), one record per run |
-| `gpt.jsonl`, `gpt_sol.jsonl` | **Codex results** (`gpt.jsonl` is GPT-6 Astra) |
-| `e1_fullbudget_*_c2.jsonl`, `e1_fullbudget_gpt_sol.jsonl` | 1,020 skills with the listing budget raised to its limit, 120 runs per model (read by `post/build_post.py`) |
-| `raw_c2/`, `raw_c2_fullbudget/` | Raw event logs of the second collection, with local paths, account data and the experimenter's name removed |
-| `checks/` | Five check batches of 120 runs each, made between the two collections: plain-terminal environment at 20 skills (Sonnet, Opus), high effort at 20 skills (Opus), 8 turns at 1,020 skills (Sonnet, Opus). Raw logs not published |
-| `gpt_subscription_failed.jsonl` | The excluded, rate-limited GPT batch, kept for transparency |
-| **First collection** | |
-| `haiku.jsonl`, `sonnet.jsonl`, `opus.jsonl`, `fable.jsonl` | Claude Code E1 of the first collection (`opus.jsonl`: 2 December, desktop environment, folders outside the repo) |
-| `sonnet_e1_caveman_rerun.jsonl` | The 18-run rerun of Sonnet / `caveman` / alone, used by the first collection's analysis |
-| `sonnet_v332_control.jsonl` | Sonnet's E1 on Claude Code 2.1.332 from the desktop environment, the same day and setup as `opus.jsonl` |
-| `memtest_sonnet_seeded.jsonl`, `memtest_sonnet_clean.jsonl` | The memory check: Sonnet at 1,020 skills with the shared memory notes and without (raw logs not published) |
-| `e1_fullbudget_haiku.jsonl`, `…_sonnet.jsonl`, `…_opus.jsonl`, `…_fable.jsonl` | The raised-budget runs of the first collection (raw logs not published) |
-| `raw_e1/`, `raw_e1_v332/` | Raw event logs of the caveman rerun, the first Fable and Opus E1 runs, and the Sonnet 2.1.332 runs |
+| `haiku.jsonl`, `sonnet.jsonl`, `opus.jsonl`, `fable.jsonl` | Claude Code results, one record per run |
+| `gpt.jsonl`, `gpt_sol.jsonl` | Codex results (`gpt.jsonl` is GPT-6 Astra) |
+| `e1_fullbudget_*.jsonl` | 1,020 skills with the listing budget raised to its limit, 120 runs per model (read by `post/build_post.py`) |
+| `raw/`, `raw_fullbudget/` | Raw event logs of the Claude Code runs, with local paths, account data and the experimenter's name removed |
+| `checks/` | Check runs, 120 requests each: plain-terminal environment against the Claude desktop app's at 20 skills (Sonnet, Opus), high effort at 20 skills (Opus), 8 turns at 1,020 skills (Sonnet, Opus), and their baselines. Logs not published |
 
 **`mcp/`** (E2, E3, E3b)
 
 | File | What it is |
 |---|---|
 | `mcp_targets.json`, `trending_skill_prompts.json` | The 20 MCP tool targets and the 5 trending skills, 6 requests each |
-| `tools_inventory.json` | The frozen inventory of 791 tool definitions from 73 servers (see `THIRD_PARTY.md`) |
+| `tools_inventory.json` | The frozen inventory of 791 tool definitions from 71 servers; it also lists two servers that have no tools (see `THIRD_PARTY.md`) |
 | `build.py`, `run.py`, `stub_server.py` | Build the MCP and mixed setups; run both harnesses; the stub MCP server |
-| `*_c2_tools.jsonl` | **Claude Code results** (second collection): every E2 run and the tool requests of E3 (8 turns, stopped at the accepted call) |
-| `*_c2_skillmix.jsonl` | **Claude Code results** (second collection): the skill requests of E3 and E3b (3 turns) |
-| `gpt_sol_round3.jsonl`, `gpt.jsonl` | **Codex results**: GPT-6 Sol E2 (third round of November), and GPT-6 Astra's partial first-round E2 |
-| `raw_c2_tools/`, `raw_c2_skillmix/` | Raw event logs of the second collection, scrubbed as in `skills/` |
-| **First collection** | |
-| `*_round1.jsonl`, `*_round2.jsonl`, `*_round3.jsonl`, `fable.jsonl`, `gpt_sol.jsonl` | The three rounds of November and the first Opus runs (`opus_round2.jsonl`, `opus_round3.jsonl`) |
-| `raw/`, `raw_r3/` | Raw event logs of round 2, of the Claude Code round 3 runs and of the first Opus runs |
+| `haiku_tools.jsonl`, `sonnet_tools.jsonl`, `opus_tools.jsonl`, `fable_tools.jsonl` | Claude Code: every E2 run, and the tool requests of E3 (8 turns, stopped at the accepted call) |
+| `haiku_skillmix.jsonl`, `sonnet_skillmix.jsonl`, `opus_skillmix.jsonl` | Claude Code: the skill requests of E3, and E3b (3 turns) |
+| `gpt_sol_tools.jsonl` | Codex, GPT-6 Sol: E2 (logs not published) |
+| `raw_tools/`, `raw_skillmix/` | Raw event logs of the Claude Code runs, scrubbed as in `skills/` |
 
 **`analysis/`**
 
 | File | What it is |
 |---|---|
-| `analyze.py` | The entry point that produces the published numbers from the second collection and the Codex runs |
-| `REPORT.md`, `derived/` | Its outputs: rates, paired differences, intervals, costs, audits, input hashes |
-| `first_collection/` | The frozen analysis of the first collection: `analyze.py`, `REPORT.md`, `derived/` |
-| `raw_checks.py` | First collection: checks that need the round 2 raw logs (`derived/raw_checks.csv`, `derived/raw_browser.csv`) |
-| `alt_judge_prompt.md`, `alt_judge_rules.py`, `alt_judge_make_batch2.py`, `alt_judge_make_batch3.py`, `alt_judge_input*.json`, `alt_judgments*.json` | Blind ratings of the alternatives agents chose instead: the rater's prompt and rules, the inputs of the three batches and the labels |
-| `budget.py` | The cost model for the follow-up plan (`derived/followup_budget.csv`) |
+| `analyze.py` | The single entry point that produces the published numbers |
+| `REPORT.md`, `derived/` | Its outputs: rates, paired differences, intervals, costs, audits, the check runs, input hashes |
+| `alt_judge_prompt.md`, `alt_judge_rules.py`, `alt_judge_make_batch.py`, `alt_judge_input*.json`, `alt_judgments*.json` | Blind ratings of the alternatives agents chose instead: the rater's prompt and rules, the inputs of the three batches and the labels |
 
 **`listing/`** has `capture.py`, `analyze_listing.py` and their outputs `summary.csv` and `targets.csv` (see its README). **`post/`** has the builder (`figs.py`, `build_post.py`, `build_page.py`, `build_md.py`, `export_png.py`), the template `post.tpl.html` and the outputs.
 
@@ -251,14 +228,14 @@ Then repeat with only that skill enabled. A handful of requests won't give you a
 - **Minimal setup.** Folders that hold only the installed skills, stub instructions, 3 turns in Claude Code for skill requests and 8 for tool requests.
 - **Few samples.** One run per request, one sample of extra skills, and six LLM-written requests per target.
 - **Scoring.** In Claude Code only a `Skill` call counts: an agent that opens the skill's file with `Read` is a miss (19 runs in E1, 16 of them Haiku). Tool hits count accepted equivalents; the exact-tool rates are lower (see the table note above).
-- **The usage record is the experimenter's.** In Claude Code at ~220 skills and above, which skills keep a description depends on a usage record that earlier runs had filled with the targets. With a clean record fewer targets keep theirs, so a new user would likely see lower numbers.
-- **Listings captured around the runs**, not inside them (before, between and after; identical each time).
-- **Second collection for Claude Code, November data for Codex.** The Codex runs were not repeated, and their environment was not checked the way Claude Code's was (no raw logs exist for the Codex skills runs).
-- **Raw logs.** Published for every Claude Code run of the second collection. For the first collection: rounds 2 and 3, the caveman rerun, and the first Fable, Opus and Sonnet-2.1.332 runs. Not for the first Haiku and Sonnet E1 runs or any Codex E1 run.
-- **Thinner Codex and Fable data.** Codex and Fable had no mixed setups, and GPT-6 Astra has no tool results in the current setup.
+- **The usage record is the experimenter's.** In Claude Code at ~220 skills and above, which skills keep a description depends on a usage record that test runs had filled with the targets. With a clean record fewer targets keep theirs, so a new user would likely see lower numbers.
+- **Settings matter.** In check runs at 20 skills, starting Claude Code from the Claude desktop app's environment instead of a plain terminal lowered selection by 12 points for Opus and 5 for Sonnet, and high effort raised Opus by 7.
+- **Listings captured around the runs**, not inside them (before, between and after; the same entries and descriptions each time).
+- **Two harnesses, two dates.** The Claude Code runs are from 2 December 2026, the Codex runs from November. No raw logs exist for the Codex skills runs.
+- **Thinner Codex and Fable data.** Codex and Fable had no mixed setups, and GPT-6 Astra has no tool results.
 - **Configurations, not models.** Differences between harnesses belong to the whole configuration.
 
-The full list is in `METHODOLOGY.md` §13 and §18, and a plan for closing the gaps is in `FOLLOWUP_PROTOCOL.md`. Pull requests with reruns on newer harness versions, other models or other harnesses are very welcome.
+The full list is in `METHODOLOGY.md` §14. Pull requests with reruns on newer harness versions, other models or other harnesses are very welcome.
 
 ## License
 
