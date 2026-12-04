@@ -265,13 +265,21 @@ Five of the 20 tools need a first step, such as opening a page before a screensh
 
 Real agents have both skills and MCP tools. So I installed both kinds together, in two sizes: a small mix of **100 skills and 437 tools**, and a large mix of **400 skills and all 791 tools**. The requests were the same kind as before, each written for one skill or one tool. Haiku, Sonnet and Opus ran this part.
 
-*Table 7. Share of requests where the agent picked the designated skill or tool. Tool requests: the 15 single-step targets. The mixes have five more skill targets, from trending repos.*
+*Table 7. Share of requests where the agent picked the designated skill or tool, with skills and tools installed together (highlighted rows). Grey rows: the same models with only skills or only tools installed, for comparison. Tool requests: the 15 single-step targets. The mixes have five more skill targets, from trending repos.*
 
-| Model | Skill requests: alone → small mix → large mix | Skills only: ~220 / 1,020 (Result 1) | Tool requests: alone → small mix → large mix | 791 tools only (Result 3) |
-|---|---|---|---|---|
-| Haiku | **81% → 23% → 15%** | 22% / 11% | **84% → 78% → 76%** | 78% |
-| Sonnet | **91% → 75% → 65%** | 51% / 27% | **98% → 80% → 79%** | 83% |
-| Opus | **95% → 66% → 56%** | 65% / 33% | **93% → 78% → 76%** | 82% |
+| Installed | Haiku | Sonnet | Opus |
+|---|---|---|---|
+| Requests written for a skill: was the skill picked? |  |  |  |
+| Only that skill | 81% | 91% | 95% |
+| **Small mix:** 100 skills + 437 tools | **23%** | **75%** | **66%** |
+| **Large mix:** 400 skills + 791 tools | **15%** | **65%** | **56%** |
+| For comparison, skills only: ~220 skills | 22% | 51% | 65% |
+| For comparison, skills only: 1,020 skills | 11% | 27% | 33% |
+| Requests written for a tool: was the tool picked? |  |  |  |
+| Only that tool | 84% | 98% | 93% |
+| **Small mix:** 100 skills + 437 tools | **78%** | **80%** | **78%** |
+| **Large mix:** 400 skills + 791 tools | **76%** | **79%** | **76%** |
+| For comparison, tools only: all 791 tools | 78% | 83% | 82% |
 
 **Take #15:** **Tools held up about as well as on their own.** With the large mix, the designated tool was picked in 76%, 79% and 76% of requests, a few points below the 78%, 83% and 82% with the tools only.
 

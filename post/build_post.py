@@ -23,6 +23,8 @@ css += """
 .take{color:var(--accent)} .muted{color:var(--muted);font-weight:400}
 ul.plain{list-style:none;padding-left:0} ul.plain li{margin:.35rem 0}
 b.take[id]{scroll-margin-top:1.2rem}
+table.mixtab tr.sec td{font:600 .9rem/1.4 var(--sans);background:var(--box-bg);color:var(--accent);padding-top:.55rem}
+table.mixtab tr.cmp td{color:var(--muted);font-style:italic} table.mixtab tr.mix td{background:var(--row-warn)}
 .hl-name{color:var(--accent);background:var(--box-bg);border:2px solid var(--accent);border-radius:8px;padding:0 .35em}
 .mk-ok{color:#2e8540;font-weight:600} .mk-no{color:var(--warn);font-weight:600} .marks{font-family:var(--mono);letter-spacing:.06em}
 table.eqcols{table-layout:fixed;width:100%} table.eqcols th:first-child,table.eqcols td:first-child{width:22%}
@@ -256,14 +258,25 @@ _ci2 = lambda m: f'{m.capitalize()} ({CIP(_r[m]["skill_lo"], _r[m]["skill_hi"])}
 def _mixrow(label, cells, bold=False):
     c = "".join(f'<td class="n">{"<b>" + v + "</b>" if bold and v != "—" else v}</td>' for v in cells)
     return f"<tr><td>{'<b>' + label + '</b>' if bold else label}</td>{c}</tr>\n"
-def _T_MIX():   # rows: models; cells: the designated component picked, from alone to the smaller and the larger mix
+def _T_MIX():   # one block for skill requests, one for tool requests; rows: setups, columns: models
     ec = lambda m, se, st: P(EC[(m, se, st)]["rate"]) + "%"
-    arrow = lambda m, se: " → ".join(ec(m, se, st) for st in ("single component", "mixed_smaller", "mixed_larger"))
-    h = ('<div class="wrap"><table>\n<tr><th>Model</th><th class="n">Skill requests: alone → small mix → large mix</th><th class="n">Skills only: ~220 / 1,020 (Result 1)</th>'
-         '<th class="n">Tool requests: alone → small mix → large mix</th><th class="n">791 tools only (Result 3)</th></tr>\n')
-    r = "".join(f'<tr><td>{MNAME[m]}</td><td class="n"><b>{arrow(m, "skill requests")}</b></td><td class="n">{E1R(m, "crowd200")}% / {E1R(m, "crowd1000")}%</td>'
-                f'<td class="n"><b>{arrow(m, "single-step tool requests")}</b></td><td class="n">{NB(m, "mcp_crowdall")}%</td></tr>\n' for m in CM)
-    return h + r + "</table></div>"
+    hd = "".join(f'<th class="n">{MNAME[m]}</th>' for m in CM)
+    sec = lambda lab: f'<tr class="sec"><td colspan="{len(CM) + 1}">{lab}</td></tr>\n'
+    row = lambda lab, vals, cls="": f'<tr{cls}><td>{lab}</td>' + "".join(f'<td class="n">{v}</td>' for v in vals) + "</tr>\n"
+    sk, tl = "skill requests", "single-step tool requests"
+    t = f'<div class="wrap"><table class="mixtab">\n<tr><th>Installed</th>{hd}</tr>\n'
+    t += sec("Requests written for a skill: was the skill picked?")
+    t += row("Only that skill", [ec(m, sk, "single component") for m in CM])
+    t += row("<b>Small mix:</b> 100 skills + 437 tools", [f"<b>{ec(m, sk, 'mixed_smaller')}</b>" for m in CM], ' class="mix"')
+    t += row("<b>Large mix:</b> 400 skills + 791 tools", [f"<b>{ec(m, sk, 'mixed_larger')}</b>" for m in CM], ' class="mix"')
+    t += row("For comparison, skills only: ~220 skills", [E1R(m, "crowd200") + "%" for m in CM], ' class="cmp"')
+    t += row("For comparison, skills only: 1,020 skills", [E1R(m, "crowd1000") + "%" for m in CM], ' class="cmp"')
+    t += sec("Requests written for a tool: was the tool picked?")
+    t += row("Only that tool", [ec(m, tl, "single component") for m in CM])
+    t += row("<b>Small mix:</b> 100 skills + 437 tools", [f"<b>{ec(m, tl, 'mixed_smaller')}</b>" for m in CM], ' class="mix"')
+    t += row("<b>Large mix:</b> 400 skills + 791 tools", [f"<b>{ec(m, tl, 'mixed_larger')}</b>" for m in CM], ' class="mix"')
+    t += row("For comparison, tools only: all 791 tools", [NB(m, "mcp_crowdall") + "%" for m in CM], ' class="cmp"')
+    return t + "</table></div>"
 T_MIX = _T_MIX()
 _smx = {m: [r for r in _jl("mcp", f"{m}_skillmix.jsonl") if r["env"].startswith("mixed")] for m in CM}
 _e1t = {t for t, *_ in SK20}
@@ -574,7 +587,7 @@ body = f"""
 
 <h2 id="result-4">Result 4: Skills and tools together</h2>
 <p>Real agents have both skills and MCP tools. So I installed both kinds together, in two sizes: a small mix of <b>100 skills and 437 tools</b>, and a large mix of <b>400 skills and all 791 tools</b>. The requests were the same kind as before, each written for one skill or one tool. Haiku, Sonnet and Opus ran this part.</p>
-{tab_("Share of requests where the agent picked the designated skill or tool. Tool requests: the 15 single-step targets. The mixes have five more skill targets, from trending repos.", T_MIX)}
+{tab_("Share of requests where the agent picked the designated skill or tool, with skills and tools installed together (highlighted rows). Grey rows: the same models with only skills or only tools installed, for comparison. Tool requests: the 15 single-step targets. The mixes have five more skill targets, from trending repos.", T_MIX)}
 <p><b class="take">Take 1:</b> <b>Tools held up about as well as on their own.</b> With the large mix, the designated tool was picked in {LIST(P(EC[(m, "single-step tool requests", "mixed_larger")]["rate"]) + "%" for m in CM)} of requests, a few points below the {LIST(NB(m, "mcp_crowdall") + "%" for m in CM)} with the tools only.</p>
 <p><b class="take">Take 2:</b> <b>Skills did not fall further.</b> With 400 skills plus all the tools, Sonnet and Opus picked the skill far more often than with 1,020 skills and no tools, and Haiku stayed as low as before.</p>
 <p><b class="take">Take 3:</b> <b>The listing explains it again.</b> In both mixes all 20 targets from Result 1 kept their descriptions, as they did at ~220 skills, while at 1,020 skills only {LS[(CCL, "crowd1000")]["targets_with_description"]} did. The mixes also used a different set of extra skills, so I can’t say the tools helped or hurt.</p>

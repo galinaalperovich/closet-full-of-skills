@@ -50,6 +50,8 @@ hr{border:0;border-top:1px solid var(--line);margin:1rem 0;width:100%}
 .take{color:var(--accent)} .muted{color:var(--muted);font-weight:400}
 ul.plain{list-style:none;padding-left:0} ul.plain li{margin:.35rem 0}
 b.take[id]{scroll-margin-top:1.2rem}
+table.mixtab tr.sec td{font:600 .9rem/1.4 var(--sans);background:var(--box-bg);color:var(--accent);padding-top:.55rem}
+table.mixtab tr.cmp td{color:var(--muted);font-style:italic} table.mixtab tr.mix td{background:var(--row-warn)}
 .hl-name{color:var(--accent);background:var(--box-bg);border:2px solid var(--accent);border-radius:8px;padding:0 .35em}
 .mk-ok{color:#2e8540;font-weight:600} .mk-no{color:var(--warn);font-weight:600} .marks{font-family:var(--mono);letter-spacing:.06em}
 table.eqcols{table-layout:fixed;width:100%} table.eqcols th:first-child,table.eqcols td:first-child{width:22%}
@@ -342,12 +344,20 @@ figure svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 
 <h2 id="result-4">Result 4: Skills and tools together</h2>
 <p>Real agents have both skills and MCP tools. So I installed both kinds together, in two sizes: a small mix of <b>100 skills and 437 tools</b>, and a large mix of <b>400 skills and all 791 tools</b>. The requests were the same kind as before, each written for one skill or one tool. Haiku, Sonnet and Opus ran this part.</p>
-<p class="tcap"><span class="capn">Table 7.</span> Share of requests where the agent picked the designated skill or tool. Tool requests: the 15 single-step targets. The mixes have five more skill targets, from trending repos.</p>
-<div class="wrap"><table>
-<tr><th>Model</th><th class="n">Skill requests: alone → small mix → large mix</th><th class="n">Skills only: ~220 / 1,020 (Result 1)</th><th class="n">Tool requests: alone → small mix → large mix</th><th class="n">791 tools only (Result 3)</th></tr>
-<tr><td>Haiku</td><td class="n"><b>81% → 23% → 15%</b></td><td class="n">22% / 11%</td><td class="n"><b>84% → 78% → 76%</b></td><td class="n">78%</td></tr>
-<tr><td>Sonnet</td><td class="n"><b>91% → 75% → 65%</b></td><td class="n">51% / 27%</td><td class="n"><b>98% → 80% → 79%</b></td><td class="n">83%</td></tr>
-<tr><td>Opus</td><td class="n"><b>95% → 66% → 56%</b></td><td class="n">65% / 33%</td><td class="n"><b>93% → 78% → 76%</b></td><td class="n">82%</td></tr>
+<p class="tcap"><span class="capn">Table 7.</span> Share of requests where the agent picked the designated skill or tool, with skills and tools installed together (highlighted rows). Grey rows: the same models with only skills or only tools installed, for comparison. Tool requests: the 15 single-step targets. The mixes have five more skill targets, from trending repos.</p>
+<div class="wrap"><table class="mixtab">
+<tr><th>Installed</th><th class="n">Haiku</th><th class="n">Sonnet</th><th class="n">Opus</th></tr>
+<tr class="sec"><td colspan="4">Requests written for a skill: was the skill picked?</td></tr>
+<tr><td>Only that skill</td><td class="n">81%</td><td class="n">91%</td><td class="n">95%</td></tr>
+<tr class="mix"><td><b>Small mix:</b> 100 skills + 437 tools</td><td class="n"><b>23%</b></td><td class="n"><b>75%</b></td><td class="n"><b>66%</b></td></tr>
+<tr class="mix"><td><b>Large mix:</b> 400 skills + 791 tools</td><td class="n"><b>15%</b></td><td class="n"><b>65%</b></td><td class="n"><b>56%</b></td></tr>
+<tr class="cmp"><td>For comparison, skills only: ~220 skills</td><td class="n">22%</td><td class="n">51%</td><td class="n">65%</td></tr>
+<tr class="cmp"><td>For comparison, skills only: 1,020 skills</td><td class="n">11%</td><td class="n">27%</td><td class="n">33%</td></tr>
+<tr class="sec"><td colspan="4">Requests written for a tool: was the tool picked?</td></tr>
+<tr><td>Only that tool</td><td class="n">84%</td><td class="n">98%</td><td class="n">93%</td></tr>
+<tr class="mix"><td><b>Small mix:</b> 100 skills + 437 tools</td><td class="n"><b>78%</b></td><td class="n"><b>80%</b></td><td class="n"><b>78%</b></td></tr>
+<tr class="mix"><td><b>Large mix:</b> 400 skills + 791 tools</td><td class="n"><b>76%</b></td><td class="n"><b>79%</b></td><td class="n"><b>76%</b></td></tr>
+<tr class="cmp"><td>For comparison, tools only: all 791 tools</td><td class="n">78%</td><td class="n">83%</td><td class="n">82%</td></tr>
 </table></div>
 <p><b class="take" id="take-15">Take #15:</b> <b>Tools held up about as well as on their own.</b> With the large mix, the designated tool was picked in 76%, 79% and 76% of requests, a few points below the 78%, 83% and 82% with the tools only.</p>
 <p><b class="take" id="take-16">Take #16:</b> <b>Skills did not fall further.</b> With 400 skills plus all the tools, Sonnet and Opus picked the skill far more often than with 1,020 skills and no tools, and Haiku stayed as low as before.</p>
