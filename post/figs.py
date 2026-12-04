@@ -31,6 +31,7 @@ def line_chart(series, xlabels, aria, w=720, h=330, legend_note="", title=""):
     for s in series:
         pts = [(X(i), Y(v), v, i) for i, v in enumerate(s["values"]) if v is not None]
         da = ' stroke-dasharray="6 5"' if s.get("dash") else ""
+        if s.get("cls"): lines.append(f'<g class="{s["cls"]}">')   # a series can be shown or hidden as a group
         lines.append(f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x,y,_,_ in pts)}" fill="none" stroke="{s["color"]}" stroke-width="2.2"{da}/>')
         for (x, y, v, i) in pts:
             if s.get("ci"):
@@ -38,12 +39,14 @@ def line_chart(series, xlabels, aria, w=720, h=330, legend_note="", title=""):
                 lines.append(f'<line x1="{x:.1f}" y1="{Y(lo):.1f}" x2="{x:.1f}" y2="{Y(hi):.1f}" stroke="{s["color"]}" stroke-opacity=".45" stroke-width="1.5"/>')
             ci_txt = f" (95% CI {s['ci'][i][0]:.0f}–{s['ci'][i][1]:.0f}%)" if s.get("ci") else ""
             lines.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{"var(--surface)" if s.get("dash") else s["color"]}" stroke="{s["color"]}" stroke-width="2"><title>{s.get("tip", s["name"])}, {xlabels[i]}: {v:.1f}%{ci_txt}</title></circle>')
+        if s.get("cls"): lines.append('</g>')
         x, y, v, _ = pts[-1]; ends.append([y, s, v])
     ends.sort(key=lambda e: e[0])
     for k in range(1, len(ends)):
         if ends[k][0] - ends[k-1][0] < 15: ends[k][0] = ends[k-1][0] + 15
     for y, s, v in ends:
-        lines.append(f'<text x="{L+pw+12}" y="{y+4:.1f}" font-size="12" fill="currentColor"><tspan font-weight="600">{v:.0f}%</tspan> {s["short"]}</text>')
+        cl = f' class="{s["cls"]}"' if s.get("cls") else ""
+        lines.append(f'<text{cl} x="{L+pw+12}" y="{y+4:.1f}" font-size="12" fill="currentColor"><tspan font-weight="600">{v:.0f}%</tspan> {s["short"]}</text>')
     dy = 24 if title else 0
     ttl = f'<text x="{L}" y="15" font-size="13" font-weight="600" fill="currentColor">{title}</text>' if title else ""
     return f'<svg viewBox="0 0 {w} {h+dy}" role="img" aria-label="{aria}"><g {FONT}>{ttl}<g transform="translate(0,{dy})">{"".join(g)}{"".join(lg)}{"".join(lines)}</g></g></svg>'
@@ -221,9 +224,9 @@ M = ["mcp_alone", "mcp_pack20", "mcp_crowd200", "mcp_crowdall"]
 ser = []
 CL3 = (("fable", "Fable"), ("opus", "Opus"), ("sonnet", "Sonnet"), ("haiku", "Haiku"), ("gpt_sol", "GPT-6 Sol"))
 for m, nm in CL3:
-    ser.append(dict(name=nm, tip=f"{nm} skills", short=f"{nm} skills", color=COL[nm], values=[100 * F(e1[(m, s)]["rate"]) for s in S],
+    ser.append(dict(name=nm, tip=f"{nm} skills", short=f"{nm} skills", color=COL[nm], cls="s-skill", values=[100 * F(e1[(m, s)]["rate"]) for s in S],
                     ci=[e1ci(m, s) for s in S]))
-    ser.append(dict(name=f"{nm} MCP tools", short=f"{nm} tools", color=COL[nm], dash=True, nolegend=True,
+    ser.append(dict(name=f"{nm} MCP tools", short=f"{nm} tools", color=COL[nm], dash=True, nolegend=True, cls="s-tool",
                     values=[100 * F(e2[(m, s)]["nonbrowser_rate"]) for s in M],
                     ci=[(100 * F(e2[(m, s)]["nonbrowser_req_lo"]), 100 * F(e2[(m, s)]["nonbrowser_req_hi"])) for s in M]))
 _tl = lambda m: ", ".join(f"{100 * F(e2[(m, s)]['nonbrowser_rate']):.0f}" for s in M)

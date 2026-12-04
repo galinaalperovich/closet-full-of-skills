@@ -8,11 +8,11 @@
 
 December 2026
 
-*I installed up to 1,000 skills and ~800 MCP tools in Claude Code and Codex, and measured how often the agent still picked the one each request was written for.*
+*I installed up to 1,000 skills and ~800 MCP tools in Claude Code and Codex, and measured how often the agent still picked the one each request was written for. This little experiment cost me $198 in OpenAI fees and $636 worth of my Claude limits, so please hear me out :D*
 
 The experiment data: [GitHub repo](https://github.com/galinaalperovich/closet-full-of-skills) with all requests, result records, and scripts to reproduce the experiment.
 
-A skill inspired by this analysis: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill). It checks your Claude Code, Codex, or custom agent (see [a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/))
+A skill inspired by this analysis: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill). It checks whether your Claude Code, Codex or custom agent still picks the right skill or MCP tool when many are installed, and shows which ones get lost (see [a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/)).
 
 ## Summary
 
@@ -35,7 +35,7 @@ Agent skills became **the new npm**. A skill is a folder with a `SKILL.md` file:
 
 Here is what made me curious. The agent chooses a skill from its description, and the descriptions in that one collection add up to about 129K tokens. *The Great Gatsby* is about 72K. No harness sends **two Gatsbys** with every request: Claude Code and Codex both cap the listing. So what happens to the skills that do not fit, and to the ones that do?
 
-It is a harder version of the **needle-in-a-haystack test**. The [original](https://github.com/gkamradt/LLMTest_NeedleInAHaystack) hides one fact in a long document and asks for it. Here the needle is one skill among hundreds, and nobody asks for it: the model has to notice that the request **implicitly** asks for it. A few benchmarks study parts of this problem ([MetaTool](https://arxiv.org/abs/2310.03128), [LongFuncEval](https://arxiv.org/abs/2505.10570), [Liu et al.](https://arxiv.org/abs/2604.04323)), but none shows the full picture of a real harness. What's new in this study:
+Think of it as a harder version of the **needle-in-a-haystack test**. The [original](https://github.com/gkamradt/LLMTest_NeedleInAHaystack) hides one fact in a long document and asks for it. Here the needle is one skill among hundreds, and nobody asks for it: the model has to notice that the request **implicitly** asks for it. A few benchmarks study parts of this problem ([MetaTool](https://arxiv.org/abs/2310.03128), [LongFuncEval](https://arxiv.org/abs/2505.10570), [Liu et al.](https://arxiv.org/abs/2604.04323)), but none shows the full picture of a real harness. What's new in this study:
 
 - **Real harnesses, and what they actually sent.** I captured the listing each harness gave the model, and what the harness does before the model sees anything turned out to matter most.
 - **Real skills and MCP tools, side by side, then mixed:** 20 popular targets of each, hidden among up to 1,000 real skills or 791 real tool definitions.
@@ -46,9 +46,10 @@ It is a harder version of the **needle-in-a-haystack test**. The [original](http
 I used to think the worst case was the agent picking a wrong skill. It turns out the worst case is **quieter** than that:
 
 - **A skipped skill fails silently.** The agent answers anyway. Ask for Apple’s stock price without calling the finance tool, and you may get **a confident number from the model’s memory**. In my runs, most misses looked exactly like this ([what the agent did instead](#misses)).
-- **One skipped skill can skip a whole recipe:** run the linter, then the tests, then open the pull request.
-- **Skipping a skill has a measurable cost.** In [Uber’s tests](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/), sessions without its warehouse-query skill hit six times as many tool errors and took 31% longer.
-- **If you have specific business rules to follow, it gets worse.** “We installed the skill and hoped for the best” is not convincing for an audit trail.
+- **If you have hard rules or procedures to follow, it gets worse.** When the skill that holds your procedure is skipped, the agent makes up the steps itself, right in the sequence that had to be followed exactly. “We installed the skill and hoped for the best” is not convincing for an audit trail.
+- **It is hard to catch.** Nothing errors, and it happens on some requests and not on others, so it rarely shows up in a quick test. Usually you find out only when someone reports a wrong result and you go through the logs.
+- **One skipped skill can skip a whole recipe.** Imagine a skill that says: “run the linter, then the tests, then open the pull request.” Skip the skill, and all three steps are left to chance.
+- **Skipping a skill has a real cost.** In [Uber’s tests](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/), sessions without its warehouse-query skill hit six times as many tool errors and took 31% longer. And slower is the mild case: depending on how sensitive your application is, a skipped skill can mean wrong answers, a broken brand voice, a skipped business-critical step, damage to reputation, or even legal trouble.
 - **It takes an everyday setup, not an extreme one.** [One Claude Code issue](https://github.com/anthropics/claude-code/issues/81081) reports 27 of 36 project skills reaching the model with only a name, and a recent [Uber](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/) post says it has more than 5,000 skills in its internal marketplace, with 100 enabled for each employee by default.
 
 ## Quick background: How an agent picks a skill or a tool
@@ -106,30 +107,32 @@ Four details matter for reading the numbers:
 1. **Fake skill bodies.** Each skill keeps its real name and description, but its instructions are one line: “reply with one short sentence” (I only needed to know whether the skill was called). MCP tools keep their real definitions and answer every call with “Done.”
 2. **A fresh folder for every run, and a plain terminal.** The folder holds only the installed skills, and sits outside any git repository, so nothing carries over: no memory notes from earlier runs, no project instructions, no git history. Claude Code is started the way a terminal user starts it. Both matter: started from the Claude desktop app, Claude Code gets extra built-in skills and tools, and inside a git repository it shares memory notes between runs and tells the model about the repository.
 3. **Short observation window.** Claude Code was capped at 3 turns for skill requests and 8 for tool requests. Codex has no turn cap.
-4. **Scoring.** For skills, a hit is exactly the designated skill. For tools, it is the designated tool or one I listed beforehand as equivalent, such as another server’s tool for the same job. Result 3 gives both counts. Other picks were rated later by a separate Claude session ([prompt and rules](https://github.com/galinaalperovich/closet-full-of-skills/blob/main/analysis/alt_judge_prompt.md)).
+4. **Scoring.** For skills, a hit is exactly the designated skill. For tools, it is the designated tool **or one I listed beforehand as equivalent**, such as another server’s tool for the same job. Result 3 gives both counts. Other picks were rated later by a separate Claude session ([prompt and rules](https://github.com/galinaalperovich/closet-full-of-skills/blob/main/analysis/alt_judge_prompt.md)).
 
-**How to read the numbers.** Each configuration got 120 skill requests and 120 tool requests (GPT-6 Astra: the skill requests only). Brackets are 95% confidence intervals from resampling requests. The limits are in [Limitations](#limitations-of-the-experiment), and all details in the [methodology](https://github.com/galinaalperovich/closet-full-of-skills/blob/main/METHODOLOGY.md).
+**How to read the numbers.** Each configuration got 120 skill requests and 120 tool requests (GPT-6 Astra: the skill requests only). In total that is 7,590 runs: 6,030 in Claude Code, on my Claude subscription ($636 at API list prices, nothing extra to pay), and 1,560 in Codex, on a paid OpenAI API key ($198), because my ChatGPT subscription kept hitting its rate limits. Brackets are 95% confidence intervals from resampling requests. The limits are in [Limitations](#limitations-of-the-experiment), and all details in the [methodology](https://github.com/galinaalperovich/closet-full-of-skills/blob/main/METHODOLOGY.md).
 
 ## Result 1: Skills fade
 
 *Table 2. Share of requests where the agent picked the designated skill, with 95% CIs. Haiku, Sonnet, Opus and Fable ran in Claude Code. GPT-6 Astra and GPT-6 Sol ran in Codex.*
 
-| Setup | Skills | Haiku | Sonnet | Opus | Fable | GPT-6 Astra | GPT-6 Sol |
-|---|---|---|---|---|---|---|---|
-| Target skill alone | 1 | 82% [74–88] | 90% [84–95] | 94% [89–98] | 99% [98–100] | 100% [97–100] | 100% [97–100] |
-| 20 skills together | 20 | 42% [33–50] | 68% [60–77] | 75% [68–82] | 95% [91–98] | 99% [98–100] | 100% [97–100] |
-| Plus 200 others | 220 | 22% [14–29] | 51% [42–59] | 65% [57–73] | 88% [81–93] | 83% [77–89] | 82% [76–89] |
-| Plus 1,000 others | 1,020 | 11% [6–17] | 27% [19–35] | 33% [25–42] | 68% [59–76] | 10% [5–16] | 12% [6–18] |
+| Model | Harness | Skill alone | 20 skills | ~220 skills | 1,020 skills |
+|---|---|---|---|---|---|
+| Haiku | Claude Code | 82% [74–88] | 42% [33–50] | 22% [14–29] | 11% [6–17] |
+| Sonnet | Claude Code | 90% [84–95] | 68% [60–77] | 51% [42–59] | 27% [19–35] |
+| Opus | Claude Code | 94% [89–98] | 75% [68–82] | 65% [57–73] | 33% [25–42] |
+| Fable | Claude Code | 99% [98–100] | 95% [91–98] | 88% [81–93] | 68% [59–76] |
+| GPT-6 Astra | Codex | 100% [97–100] | 99% [98–100] | 83% [77–89] | 10% [5–16] |
+| GPT-6 Sol | Codex | 100% [97–100] | 100% [97–100] | 82% [76–89] | 12% [6–18] |
 
-![Line chart: share of requests where the designated skill was selected, for the target alone, 20, 220 and 1,020 skills installed. Fable 99, 95, 88, 68, Opus 94, 75, 65, 33, Sonnet 90, 68, 51, 27, Haiku 82, 42, 22, 11, GPT-6 Astra 100, 99, 83, 10, GPT-6 Sol 100, 100, 82, 12 percent.](images/fig_skills.png)
+![Headline image. A line chart of how often the agent picked the skill a request was written for, with that skill installed alone and then among 20, 220 and 1,020 skills: Claude Fable 5.2 99%, 95%, 88%, 68%; Opus 5.5 94%, 75%, 65%, 33%; Sonnet 90%, 68%, 51%, 27%; Haiku 82%, 42%, 22%, 11% (Claude Code); GPT-6 Sol 100%, 100%, 82%, 12%; GPT-6 Astra 100%, 99%, 83%, 10% (Codex). Some models slip with just 20 skills; alone, the skill is picked most of the time; from about 220 skills the harness starts cutting the skill listing, and the strong models drop too.](images/fig_hero.png)
 
-*Figure 3. The same numbers as a chart. GPT-6 Sol is the dashed line, almost on top of GPT-6 Astra. 120 runs per point. The x axis is not to scale.*
+*Figure 3. The same numbers as the chart at the top. GPT-6 Sol is the dashed line, almost on top of GPT-6 Astra. 120 runs per point.*
 
-**For Haiku, Sonnet and Opus, the decline is already there at 20.** These are 20 skills about different things: PDFs, SEO, TDD, animation. Still, Haiku fell from 82% to 42%, Sonnet from 90% to 68%, and Opus from 94% to 75%. I expected trouble at a bit higher number than **20**. See the skill-by-skill results in [Appendix E](#appendix-e).
+**Take #1:** **For Haiku, Sonnet and Opus, the decline is already there at 20.** These are 20 skills about different things: PDFs, SEO, TDD, animation. Still, Haiku fell from 82% to 42%, Sonnet from 90% to 68%, and Opus from 94% to 75%. I expected trouble at a bit higher number than **20**. See the skill-by-skill results in [Appendix E](#appendix-e).
 
-**A stronger model helps at every size, but none is immune.** I hoped a stronger model would fix it. It helps: at every size the order is Haiku, Sonnet, Opus, Fable. Opus 5.5 went 94%, 75%, 65% and 33%, against Sonnet’s 90%, 68%, 51% and 27%, a gap that is clear of the noise only at ~220 skills. Fable 5.2 is far ahead of both and still loses: 99%, 95%, 88% and 68%. With 1,020 skills installed, the best model I tested missed almost one request in three!
+**Take #2:** **A stronger model helps at every size, but none is immune.** I hoped a stronger model would fix it. It helps: at every size the order is Haiku, Sonnet, Opus, Fable. Opus 5.5 went 94%, 75%, 65% and 33%, against Sonnet’s 90%, 68%, 51% and 27%, a gap that is clear of the noise only at ~220 skills. Fable 5.2 is far ahead of both and still loses: 99%, 95%, 88% and 68%. With 1,020 skills installed, the best model I tested missed almost one request in three!
 
-**In Codex, the model made no difference.** I thought the cheaper model would do worse. It drew the same curve as GPT-6 Astra: 100%, 100%, 82% and 12%, next to 100%, 99%, 83% and 10%.
+**Take #3:** **In Codex, the model made no difference.** I thought the cheaper model would do worse. It drew the same curve as GPT-6 Astra: 100%, 100%, 82% and 12%, next to 100%, 99%, 83% and 10%.
 
 ### When the designated skill was not picked, what did the agent do instead?
 
@@ -137,7 +140,9 @@ Four details matter for reading the numbers:
 
 *Figure 4. Outcomes with 1,020 skills. Hatched: the run hit Claude Code’s 3-turn limit. “No skill detected”: no `Skill` call in Claude Code, in Codex, no command naming a `SKILL.md` (reads of Codex’s own skills under `skills/.system/` are not detected).*
 
-I thought the model would pick wrong skills. What I found is that most misses were not a wrong skill: they were runs where **no skill was detected at all**: the agent used its built-in tools or simply answered as is.
+**Take #4:** **Most misses are no skill at all, not a wrong one.** I thought the model would pick wrong skills. Instead, most misses were runs where no skill was detected at all: the agent used its built-in tools or simply answered as is.
+
+When the agent did pick another skill, I wanted to know whether that was a fair substitute, such as a near-duplicate (`seo` for `seo-audit`), or a wrong turn. A separate Claude session rated every such pick blind, without knowing which model made it or how often, as equivalent, a reasonable first step, related, or inappropriate, following written rules ([prompt and rules](https://github.com/galinaalperovich/closet-full-of-skills/blob/main/analysis/alt_judge_prompt.md)).
 
 - **Haiku:** 105 of its 107 misses had no skill, and 75 of those hit the 3-turn limit, so a longer window might have caught later picks.
 - **Sonnet:** 48 of its 88 misses ended normally, with no skill. Another 36 ran out of turns.
@@ -153,43 +158,48 @@ One more kind of miss is easy to overlook. Sometimes the agent found the skill�
 
 At this point, I had a curve and no explanation. Was the listing cut, or did the model choose badly from a full one? So I pointed every skills setup at a stand-in server that records **what each harness actually sends**, with no model called ([scripts and results](https://github.com/galinaalperovich/closet-full-of-skills/tree/main/listing)).
 
-*Table 3. What the skill listing contained in each setup. Claude Code listed the same entries and descriptions before and after the runs, whatever the model.*
+*Table 3. What the skill listing contained in each setup. Both harnesses also list some of their own built-in skills, which is why 20 installed skills give 34 and 24 entries. Claude Code listed the same entries and descriptions before and after the runs, whatever the model.*
 
-| Setup | Claude Code | Codex |
+| Setup | Claude Code (also lists 14 skills of its own) | Codex (also lists 4 skills of its own) |
 |---|---|---|
 | Alone | the target, with its full description | the target, with its full description |
 | 20 skills | all 34 entries, full descriptions | all 24 entries, full descriptions |
 | ~220 skills | 234 names, only 108 with a description | all 224, each description cut to about 30 characters |
 | 1,020 skills | 1,034 names, only 19 with a description | only 321 entries, in alphabetical order, names only: 3 of the 20 targets |
 
-**At 20 skills, nothing was cut**, so the drop there is the model’s own choice. Everything after that is a different story: **the model was choosing from a listing that the harness had already cut.**
+**Take #5:** **At 20 skills, nothing was cut**, so the drop there is the model’s own choice. Everything after that is a different story: **the model was choosing from a listing that the harness had already cut.**
 
 ### One skill, three listings
 
 This example made it clear what's going on. Take `frontend-design` and its six requests, such as “Build a landing page for my design studio. I don’t want it to look generic.”
 
-*Table 4. The same skill, the same requests. Only the listing changed.*
+*Table 4. The same skill, the same six requests; only the listing changed. ✓ the agent picked `frontend-design`, ✗ it did not, one mark per request. At 20 skills both harnesses listed it as `frontend-design: Guidance for distinctive, intentional visual design when building new UI…`.*
 
-| Setup | What the model saw | Picked |
+| Model | 20 skills: the full description was listed | 1,020 skills: Claude Code listed only the name, Codex did not list it |
 |---|---|---|
-| 20 skills | `frontend-design: Guidance for distinctive, intentional visual design when building new UI…` | Sonnet: 6 of 6 |
-| 1,020 skills, Claude Code | `frontend-design` | Sonnet: 0 of 6 |
-| 1,020 skills, Codex | nothing | GPT-6 Astra: 0 of 6 |
+| Haiku (Claude Code) | ✓✗✗✗✓✗ 2 of 6 | ✗✗✗✗✗✗ 0 of 6 |
+| Sonnet (Claude Code) | ✓✓✓✓✓✓ 6 of 6 | ✗✗✗✗✗✗ 0 of 6 |
+| Opus (Claude Code) | ✓✓✓✓✓✓ 6 of 6 | ✓✗✗✗✓✗ 2 of 6 |
+| Fable (Claude Code) | ✓✓✓✓✓✓ 6 of 6 | ✓✓✓✓✓✓ 6 of 6 |
+| GPT-6 Astra (Codex) | ✓✓✓✓✓✓ 6 of 6 | ✗✗✗✗✗✗ 0 of 6 |
+| GPT-6 Sol (Codex) | ✓✓✓✓✓✓ 6 of 6 | ✗✗✗✗✗✗ 0 of 6 |
 
-In Claude Code the skill became a bare name among 31 other names built with the word “frontend” or “design”, and in Codex it was never offered.
+**Take #6:** **Same skill, same requests, different listing.** In Claude Code the skill became a bare name among 31 other names built with the word “frontend” or “design”, and in Codex it was never offered.
 
 ### Codex: first shorter list, then gone
 
 - **At ~220 skills,** Codex keeps every skill but cuts each description to about 30 characters. GPT-6 Astra still picked the right skill in 83% of requests: a name and five words were nearly enough.
-- **At 1,020 skills,** it listed only 321 entries, alphabetically up to “developer-listening”, with no descriptions. Of the 20 targets, only `animate`, `caveman` and `copywriting` made it in.
+- **At 1,020 skills,** it listed only 321 entries, **alphabetically** (!!!) up to “developer-listening”, with no descriptions. Of the 20 targets, only `animate`, `caveman` and `copywriting` made it in.
 
-Those three account for 11 of GPT-6 Astra’s 12 hits at 1,020 skills and 11 of GPT-6 Sol’s 14. So **the Codex cliff is the alphabet**, not a model choosing badly. Well, if your skill is called `zebra-something`, I have bad news for you!
+**Take #7:** **In Codex, the cliff is the alphabet.** Those three account for 11 of GPT-6 Astra’s 12 hits at 1,020 skills and 11 of GPT-6 Sol’s 14. So the Codex cliff is the alphabet, not a model choosing badly.
+
+Well, if your skill is called `zebra-something` and you use GPT models in Codex, I have bad news for you!
 
 ### Claude Code: every name, few descriptions
 
-Claude Code never drops a skill, but it drops descriptions. The listing stops growing at about 30,000 characters, already at ~220 skills. At 1,020, only 19 of 1,034 entries had a description, and only 6 of my 20 targets were among them. So the model mostly chooses from **bare names**. How much a model makes of a bare name is where they differ: 11% for Haiku, 27% for Sonnet, 33% for Opus, 68% for Fable.
+**Take #8:** **Claude Code never drops a skill, but it drops descriptions.** The listing stops growing at about 30,000 characters, already at ~220 skills. At 1,020, only 19 of 1,034 entries had a description, and only 6 of my 20 targets were among them. So the model mostly chooses from **bare names**. How much a model makes of a bare name is where they differ: 11% for Haiku, 27% for Sonnet, 33% for Opus, 68% for Fable.
 
-**Which descriptions survive? The ones you have used.** I noticed that the few surviving descriptions were skills I had already used, and it was not a coincidence. Claude Code records how often and how recently you used each skill, across all your projects. My runs had used the targets a lot by then, which is why 6 of them kept a description at 1,020 skills and all 20 did at ~220. In a separate capture I tried two other records:
+**Take #9:** **Which descriptions survive? The ones you have used.** I noticed that the few surviving descriptions were skills I had already used, and it was not a coincidence. Claude Code records how often and how recently you used each skill, across all your projects. My runs had used the targets a lot by then, which is why 6 of them kept a description at 1,020 skills and all 20 did at ~220. In a separate capture I tried two other records:
 
 - **A clean record, 1,020 skills:** none of the 20 targets had a description.
 - **A record seeded with uses of `seo-audit` and `pdf`:** exactly those two got theirs back.
@@ -207,13 +217,13 @@ Yes, both harnesses have a setting, so I ran the 1,020-skill setup again with th
 | How far it goes | up to the whole context window | 10,000 tokens at most |
 | Listing at 1,020 skills, default | 1,034 names, 19 with a description | 321 names, no descriptions, 3 of the 20 targets |
 | Listing at 1,020 skills, setting raised | all 1,034 with a description, about 187,000 characters in every request | 618 names, still no descriptions, 9 of the 20 targets |
-| Designated skill picked at 1,020 skills, default → raised | Haiku 11% → **14%**<br>Sonnet 27% → **38%**<br>Opus 33% → **43%**<br>Fable 68% → **75%** | GPT-6 Sol 12% → **41%** |
+| Designated skill picked at 1,020 skills, default → raised | Haiku **11% → 14%**<br>Sonnet **27% → 38%**<br>Opus **33% → 43%**<br>Fable **68% → 75%** | GPT-6 Sol **12% → 41%** |
 
-- **In Claude Code, the full listing gave back 3 to 11 points.** Not what I hoped for. Haiku went from 11% to 14%, Sonnet from 27% to 38%, Opus from 33% to 43%, and Fable from 68% to 75%. All still far from their 82%, 90%, 94% and 99% with the skill alone. So the cut explains part of the loss, and **a thousand full descriptions are their own kind of haystack**.
+- **Take #10:** **In Claude Code, the full listing gave back 3 to 11 points.** Not what I hoped for. Haiku went from 11% to 14%, Sonnet from 27% to 38%, Opus from 33% to 43%, and Fable from 68% to 75%. All still far from their 82%, 90%, 94% and 99% with the skill alone. So the cut explains part of the loss, and **a thousand full descriptions are their own kind of haystack**.
 - **As you might guess, it is not free** ([Appendix D](#appendix-d)). The descriptions travel with every request: at list prices, a Sonnet run went from $0.09 to $0.32, and a Fable run from $0.35 to $1.24.
 - **In Codex, the maximum only moves the cliff.** The list runs about twice as far into the alphabet, to “maxia”, so 9 targets are offered instead of 3. GPT-6 Sol picked the right skill in 36 of 54 requests for those nine, and in 13 of 66 for the other eleven.
 
-One run per request, so read these as directions, not precise sizes.
+One run per request, because a Fable run with a thousand full descriptions costs $1.24 and my weekly limits are not bottomless either. So read these as directions, not precise sizes.
 
 ### What this means for your skills
 
@@ -227,53 +237,47 @@ Which of the 20 skills survived is in [Appendix E](#appendix-e).
 
 Then I repeated the design with 20 everyday MCP tools (each served from its real published definition) and expected the same collapse.
 
-**To my surprise, the tools held up, in both harnesses.** With the target tool alone, the agent picked it for 84% (Haiku), 98% (Sonnet), 93% (Opus), 91% (Fable) and 96% (GPT-6 Sol) of the single-step requests. With all 791 tools installed, for 78%, 83%, 82%, 86% and 81%. Skills, remember, fell to 11%, 27%, 33%, 68% and 12%.
+**Take #11:** **To my surprise, the tools held up, in both harnesses.** With the target tool alone, the agent picked it for 84% (Haiku), 98% (Sonnet), 93% (Opus), 91% (Fable) and 96% (GPT-6 Sol) of the single-step requests. With all 791 tools installed, for 78%, 83%, 82%, 86% and 81%. Skills, remember, fell to 11%, 27%, 33%, 68% and 12%.
 
 ![Line chart for the target alone, 20, about 220 and all installed. Skills, solid lines: Fable 99, 95, 88, 68, Opus 94, 75, 65, 33, Sonnet 90, 68, 51, 27, Haiku 82, 42, 22, 11, GPT-6 Sol 100, 100, 82, 12 percent. Single-step MCP tools, dashed: Fable 91, 86, 86, 86, Opus 93, 87, 86, 82, Sonnet 98, 83, 84, 83, Haiku 84, 79, 78, 78, GPT-6 Sol 96, 78, 86, 81 percent.](images/fig_fade.png)
 
-*Figure 5. Skills (solid) against the 15 single-step MCP tool targets (dashed), with 95% CIs. Haiku, Sonnet, Opus and Fable ran in Claude Code, GPT-6 Sol in Codex. Different tasks and scoring rules, the x axis is not to scale.*
+*Figure 5. Skills (solid) against the 15 single-step MCP tool targets (dashed), with 95% CIs. Haiku, Sonnet, Opus and Fable ran in Claude Code, GPT-6 Sol in Codex. The buttons show or hide each kind; the chart opens with the tools only. Different tasks and scoring rules, the x axis is not to scale.*
 
-The tools did lose a little. From the target alone to all 791 tools, the models lost 6 to 14 points on these requests. With 1,020 skills, they lost 32 to 88 points. **Nothing like the collapse of skills.**
+**Take #12:** **The tools did lose a little, but nothing like skills.** From the target alone to all 791 tools, the models lost 6 to 14 points on these requests. With 1,020 skills, they lost 32 to 88 points.
 
-**One caveat about scoring.** A tool hit counts the designated tool or an equivalent one, and with 791 tools installed there are many equivalents: the GitHub server’s newer tool for writing issues, a column chart for a bar chart. If I count only the exact designated tool, the rate with all 791 tools is 57%, 59%, 62%, 62% and 70%, so the drop from the tool alone is 26 to 39 points. For Claude Code that is a lower bound, because I stop a run at the first accepted call. On this stricter count tools still lost less than skills for every model, but for Fable only just: 29 points against 32. For skills, equivalents are rarer: counting the skills rated equivalent adds at most 14 points at 1,020 skills.
+**Take #13:** **Counted strictly, tools lose more, and still less than skills.** A tool hit counts the designated tool or an equivalent one, and with 791 tools installed there are many equivalents: the GitHub server’s newer tool for writing issues, a column chart for a bar chart. If I count only the exact designated tool, the rate with all 791 tools is 57%, 59%, 62%, 62% and 70%, so the drop from the tool alone is 26 to 39 points. For Claude Code that is a lower bound, because I stop a run at the first accepted call. On this stricter count tools still lost less than skills for every model, but for Fable only just: 29 points against 32. For skills, equivalents are rarer: counting the skills rated equivalent adds at most 14 points at 1,020 skills.
 
 *Table 6. Share of single-step tool requests where the agent called the designated tool (or an equivalent one), with 95% CIs.*
 
-| Tools installed | Haiku | Sonnet | Opus | Fable | GPT-6 Sol |
+| Model | Harness | Tool alone | 20 tools | ~220 tools | All 791 tools |
 |---|---|---|---|---|---|
-| Target alone | 84% [77–91] | 98% [94–100] | 93% [88–98] | 91% [84–97] | 96% [91–99] |
-| 20 | 79% [70–87] | 83% [76–91] | 87% [79–93] | 86% [78–92] | 78% [69–86] |
-| ~220 | 78% [69–86] | 84% [77–91] | 86% [78–92] | 86% [78–92] | 86% [78–92] |
-| 791 | 78% [69–87] | 83% [76–90] | 82% [73–90] | 86% [78–92] | 81% [73–89] |
+| Haiku | Claude Code | 84% [77–91] | 79% [70–87] | 78% [69–86] | 78% [69–87] |
+| Sonnet | Claude Code | 98% [94–100] | 83% [76–91] | 84% [77–91] | 83% [76–90] |
+| Opus | Claude Code | 93% [88–98] | 87% [79–93] | 86% [78–92] | 82% [73–90] |
+| Fable | Claude Code | 91% [84–97] | 86% [78–92] | 86% [78–92] | 86% [78–92] |
+| GPT-6 Sol | Codex | 96% [91–99] | 78% [69–86] | 86% [78–92] | 81% [73–89] |
 
-**Neither harness sends all the tool definitions.** Claude Code lists MCP tools by name and has the model look a definition up with `ToolSearch`. Codex goes further: its first request named no MCP tool at all, only a tool for searching them. That is the main difference from skills, where everything hangs on one listing ([why that matters](#why)).
+**Take #14:** **Neither harness sends all the tool definitions.** Claude Code lists MCP tools by name and has the model look a definition up with `ToolSearch`. Codex goes further: its first request named no MCP tool at all, only a tool for searching them. That is the main difference from skills, where everything hangs on one listing ([why that matters](#why)).
 
 Five of the 20 tools need a first step, such as opening a page before a screenshot, and a tool for that exists only in the two larger setups. There the agent took both steps in 90% of requests (271 of 300). I keep these five out of the curve.
 
 ## Result 4: Skills and tools together
 
-Real agents have both skills and MCP tools. So the last question: **when both are installed, does one kind push the other out?**
+Real agents have both skills and MCP tools. So I installed both kinds together, in two sizes: a small mix of **100 skills and 437 tools**, and a large mix of **400 skills and all 791 tools**. The requests were the same kind as before, each written for one skill or one tool. Haiku, Sonnet and Opus ran this part.
 
-The requests are the same kind as before: each is written for one skill or one tool. This time the agent had both kinds installed, in two sizes: **100 skills with 437 tools**, and **400 skills with all 791 tools**. Each result is compared with the same requests when only their target was installed, and with the closest setups from Results 1 and 3, which had only skills or only tools. Haiku, Sonnet and Opus ran this part.
+*Table 7. Share of requests where the agent picked the designated skill or tool. Tool requests: the 15 single-step targets. The mixes have five more skill targets, from trending repos.*
 
-*Table 7. Share of requests where the agent picked the designated skill or tool. Rows marked “Result 1” and “Result 3” are the skills-only and tools-only setups, for comparison. Tool requests: the 15 single-step targets. Skill requests in the mixed rows: 25 targets, the 20 of Result 1 plus five from trending repos. On the 20 alone the mixed rates are {MIX20_A} and {MIX20_B}.*
+| Model | Skill requests: alone → small mix → large mix | Skills only: ~220 / 1,020 (Result 1) | Tool requests: alone → small mix → large mix | 791 tools only (Result 3) |
+|---|---|---|---|---|
+| Haiku | **81% → 23% → 15%** | 22% / 11% | **84% → 78% → 76%** | 78% |
+| Sonnet | **91% → 75% → 65%** | 51% / 27% | **98% → 80% → 79%** | 83% |
+| Opus | **95% → 66% → 56%** | 65% / 33% | **93% → 78% → 76%** | 82% |
 
-| Installed | Skill picked, Haiku | Skill picked, Sonnet | Skill picked, Opus | Tool picked, Haiku | Tool picked, Sonnet | Tool picked, Opus |
-|---|---|---|---|---|---|---|
-| Only the target | 81% | 91% | 95% | 84% | 98% | 93% |
-| **100 skills + 437 tools** | **23%** | **75%** | **66%** | **78%** | **80%** | **78%** |
-| 220 skills, no tools (Result 1) | 22% | 51% | 65% | — | — | — |
-| **400 skills + 791 tools** | **15%** | **65%** | **56%** | **76%** | **79%** | **76%** |
-| 1,020 skills, no tools (Result 1) | 11% | 27% | 33% | — | — | — |
-| 791 tools, no skills (Result 3) | — | — | — | 78% | 83% | 82% |
+**Take #15:** **Tools held up about as well as on their own.** With the large mix, the designated tool was picked in 76%, 79% and 76% of requests, a few points below the 78%, 83% and 82% with the tools only.
 
-**Tools held up about as well as on their own.** With 400 skills next to them, the designated tool was picked in 76%, 79% and 76% of requests (Haiku, Sonnet, Opus), against 78%, 83% and 82% with the 791 tools only: a few points lower.
+**Take #16:** **Skills did not fall further.** With 400 skills plus all the tools, Sonnet and Opus picked the skill far more often than with 1,020 skills and no tools, and Haiku stayed as low as before.
 
-**Skills did not fall further.** With 100 skills and the tools, the designated skill was picked in 23%, 75% and 66% of requests. With 400 skills and the tools, in 15%, 65% and 56%. Sonnet and Opus did much better here than with 1,020 skills and no tools, and Sonnet did about as well as with only 20.
-
-**The listing explains it again.** In both mixed setups all 20 targets from Result 1 kept their descriptions (82 of 114 entries had one in the smaller mix, 67 of 414 in the larger), because Claude Code keeps the descriptions of skills it has seen used, and my runs had used the targets many times. With 1,020 skills, only 6 of them did. So by what the model could read, the mixed setups are closer to the ~220-skill setup than their size suggests.
-
-So I can’t say the tools made skills worse, and I can’t say they helped. This setup differs in more than the tools: its extra skills came partly from popular repos, and it had five extra target skills from trending repos. Telling these apart needs a run with the same skills and no tools.
+**Take #17:** **The listing explains it again.** In both mixes all 20 targets from Result 1 kept their descriptions, as they did at ~220 skills, while at 1,020 skills only 6 did. The mixes also used a different set of extra skills, so I can’t say the tools helped or hurt.
 
 When the agent skipped the skill, it rarely reached for an MCP tool instead (44 of 450 misses). It mostly **used only built-in tools** (335 of 450): “Merge invoice-jan.pdf and invoice-feb.pdf” became two `Glob` searches in the folder and “I couldn’t find the files”.
 
@@ -283,11 +287,12 @@ When the agent skipped the skill, it rarely reached for an MCP tool instead (44 
 
 *Figure 6. Change from the target alone, in percentage points, with 95% CIs, model by model. Filled dots: skills, 120 requests. Hollow dots: single-step MCP tools, 90 requests. GPT-6 Astra ran the skills experiment only.*
 
-I can’t open the models and look inside, but three explanations fit what I saw. The first is measured, the other two are my guesses:
+I can’t open the models and look inside, but four explanations fit what I saw. The first is measured, the other three are my guesses:
 
 1. **Skills lose their descriptions, but tools can be searched.** A skill listing is like **a restaurant menu printed on one page**: the more dishes, the smaller the print. Tools are more like asking the waiter: the model searches and gets the full definition back. Retrieving a few tools instead of listing them all raised selection from 13.6% to 43.1% in [RAG-MCP](https://arxiv.org/abs/2505.03275).
 2. **Tools match the words of a request, and skills match its meaning.** A tool name is a verb the request nearly repeats (`create_issue`). A skill describes a workflow in broad words its neighbours share ([NoLiMa](https://arxiv.org/abs/2502.05167), [Context Rot](https://research.trychroma.com/context-rot)).
 3. **An action needs a tool, but a goal does not.** “Open an issue” cannot be done without the GitHub tool. “Rewrite the copy on our homepage” can ([MetaTool](https://arxiv.org/abs/2310.03128)).
+4. **Models have simply practised tools longer.** Tool calling has been part of model training for years, while skills are a much newer idea. My guess is that post-training has not caught up with skills yet, so the habit of checking the skill list first is weaker than the habit of calling a tool.
 
 A toy calculation of the dilution idea is in [Appendix C](#appendix-c).
 
@@ -299,8 +304,8 @@ In Claude Code, `/context` shows the size of your skill listing and [`/doctor` e
 
 ### [Trick #2] Raise the listing budget, if you can afford it
 
-- **Claude Code:** `skillListingBudgetFraction` in your settings (default `0.01`), or the environment variable `SLASH_COMMAND_TOOL_CHAR_BUDGET` in characters.
-- **Codex:** `skills.max_context_tokens` in `config.toml`, up to 10,000.
+- **Claude Code:** [`skillListingBudgetFraction`](https://code.claude.com/docs/en/settings-reference#skilllistingbudgetfraction) in your settings (default `0.01`), or the environment variable [`SLASH_COMMAND_TOOL_CHAR_BUDGET`](https://code.claude.com/docs/en/env-vars.md) in characters ([how the listing budget works](https://code.claude.com/docs/en/skills.md)).
+- **Codex:** `skills.max_context_tokens` in `config.toml`, up to 10,000 ([Codex documentation on skills](https://learn.chatgpt.com/docs/build-skills)).
 
 It helped less than I hoped ([Result 2](#raise-the-cap)), and every request carries the longer listing. It makes sense when you are a little over the budget, not ten times over.
 
@@ -319,35 +324,61 @@ When the listing is cut, the name is often all the model gets ([Result 2](#resul
 
 ### [Trick #5] Try other ways to discover and invoke (untested here)
 
-- **Invoke required skills by name** (`/skill-name`) instead of hoping for a match.
+- **Name the skill in the request.** If a skill must run, say so: type `/skill-name` or write “use the pdf skill” instead of hoping the agent finds it. My test requests never did this on purpose, which is exactly when skills get lost.
 - **Use a router skill or a hook.** [A hook that makes Claude evaluate skills before answering](https://scottspence.com/posts/how-to-make-claude-code-skills-activate-reliably) took skill activation from about 50% to 100% in [Scott Spence’s tests](https://scottspence.com/posts/measuring-claude-code-skill-activation-with-sandboxed-evals) with Sonnet 4.5 (22 prompts, two runs). [Uber](https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/) keeps about 100 skills on by default and uses a `find-skills` skill to search the other 5,000.
 - **Search instead of listing.** In your own agent, use the Claude API’s [tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool), or embed the descriptions and retrieve the closest few.
 
-## Check your own agent
+## Try the new skill I’ve built: Fitting Room
 
-I packaged this check as a skill you can run on your own setup: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill). It runs your agent on real requests, first with only the right skill installed and then with your whole collection, and shows which skills it stops picking ([here is a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/)). Yes, a skill that checks whether your skills get picked. Let’s hope your harness picks it!
+I packaged the analysis from this article as a skill you can run on your own setup: [Fitting Room](https://github.com/galinaalperovich/fitting-room-skill). It runs your agent on real requests, first with only the right skill installed and then with your whole collection, and shows which skills it stops picking ([here is a demo report](https://galinaalperovich.github.io/fitting-room-skill/demo-report/report/)). Yes, a skill that checks whether your skills get picked. Let’s hope your harness picks it!
 
 ## Limitations of the experiment
 
 This is obviously not a benchmark but a small weekend experiment. Here is what it cannot show:
 
-- **Selection, not quality.** A run without the skill can still produce a fine answer.
-- **Selected means the agent tried to load it.** I counted the first call that loads the skill: Claude Code’s `Skill` call, or a Codex command naming the skill’s `SKILL.md`. I did not check that the skill actually loaded.
-- **Reading the skill’s file is not a hit.** In Claude Code I count only a `Skill` call. An agent that opened the designated skill’s file with `Read` counts as a miss (Result 1), although in Codex that same act is how a skill gets loaded.
-- **Tool hits count equivalents**, skill hits do not. Result 3 gives the tool numbers both ways.
-- **The listing was captured around the runs**, not inside them: before, between and after, with no model called. The entries and the described skills were the same each time.
-- **The usage record is mine.** Past ~220 skills, Claude Code keeps descriptions for skills it has seen used, and my test runs had used the targets a lot. With a clean record fewer targets keep a description (Result 2), so a new user would likely see lower numbers at ~220 skills and above.
-- **The folder is not quite empty.** It holds the installed skill folders, so a file search can come across a skill’s file. The shell is turned off in Claude Code, while Codex has a read-only one.
-- **Few samples.** One run per request, one random draw of extra skills and six LLM-written requests per target. The confidence intervals cover the choice of requests, not the draw of extra skills or the request wording.
-- **Configurations, not models.** Models can be compared inside one harness, not across the two.
-- **Default settings, and one way of starting the agent.** Claude Code ran at its default medium effort, started from a plain terminal. Both move the numbers. In separate checks at 20 skills, high effort raised Opus’s rate by 7 points, and starting Claude Code from the Claude desktop app, which adds 4 built-in skills and 3 tools, lowered it by 12 points (Sonnet’s by 5). Expect different numbers in a different setup or Claude Code version.
-- **Thinner data for Fable and Codex.** Fable and the Codex models had no mixed setups, and GPT-6 Astra ran the skills experiment only.
+1. **Selection, not quality.** A run without the skill can still produce a fine answer.
+2. **Selected means the agent tried to load it.** I counted the first call that loads the skill: Claude Code’s `Skill` call, or a Codex command naming the skill’s `SKILL.md`. I did not check that the skill actually loaded.
+3. **Reading the skill’s file is not a hit.** In Claude Code I count only a `Skill` call. An agent that opened the designated skill’s file with `Read` counts as a miss (Result 1), although in Codex that same act is how a skill gets loaded.
+4. **Tool hits count equivalents**, skill hits do not. Result 3 gives the tool numbers both ways.
+5. **The listing was captured around the runs**, not inside them: before, between and after, with no model called. The entries and the described skills were the same each time.
+6. **The usage record is mine.** Past ~220 skills, Claude Code keeps descriptions for skills it has seen used, and my test runs had used the targets a lot. With a clean record fewer targets keep a description (Result 2), so a new user would likely see lower numbers at ~220 skills and above.
+7. **The folder is not quite empty.** It holds the installed skill folders, so a file search can come across a skill’s file. The shell is turned off in Claude Code, while Codex has a read-only one.
+8. **Few samples.** One run per request, one random draw of extra skills and six LLM-written requests per target. The confidence intervals cover the choice of requests, not the draw of extra skills or the request wording.
+9. **Configurations, not models.** Models can be compared inside one harness, not across the two.
+10. **Default settings, and one way of starting the agent.** Claude Code ran at its default medium effort, started from a plain terminal. Both move the numbers. In separate checks at 20 skills, high effort raised Opus’s rate by 7 points, and starting Claude Code from the Claude desktop app, which adds 4 built-in skills and 3 tools, lowered it by 12 points (Sonnet’s by 5). Expect different numbers in a different setup or Claude Code version.
+11. **Thinner data for Fable and Codex.** Fable and the Codex models had no mixed setups, and GPT-6 Astra ran the skills experiment only.
 
 The [full methodology](https://github.com/galinaalperovich/closet-full-of-skills/blob/main/METHODOLOGY.md), all data, and all scripts are in [the GitHub repo](https://github.com/galinaalperovich/closet-full-of-skills).
 
 ## Conclusion
 
-I started with a simple question: what happens if I install a thousand skills and tools, will it get more capable? And found a surprising gap between installing a skill and having it picked.
+I started with a simple question: what happens if I install a thousand skills and tools, will it get more capable? And found a surprising gap between installing a skill and having it picked. Here is the whole story, take by take:
+
+- [**Take #1:**](#take-1) With just 20 unrelated skills installed, Haiku, Sonnet and Opus already picked the right skill less often.
+- [**Take #2:**](#take-2) A stronger model helps at every size, but none is immune.
+- [**Take #3:**](#take-3) In Codex, the cheaper model did as well as the bigger one.
+- [**Take #4:**](#take-4) Most misses are no skill at all, not a wrong one: the agent just does the work itself.
+- [**Take #5:**](#take-5) At 20 skills nothing was cut from the listing, so that first drop is the model’s own choice.
+- [**Take #6:**](#take-6) Past that, the same skill is picked when its description is listed and lost when only its name is.
+- [**Take #7:**](#take-7) In Codex, past its budget, the cliff is the alphabet.
+- [**Take #8:**](#take-8) Claude Code never drops a skill, but it drops descriptions.
+- [**Take #9:**](#take-9) The descriptions that survive belong to the skills you have used before.
+- [**Take #10:**](#take-10) Raising the listing budget gave back only 3 to 11 points.
+- [**Take #11:**](#take-11) MCP tools held up much better, in both harnesses.
+- [**Take #12:**](#take-12) They lost a little, but nothing like skills.
+- [**Take #13:**](#take-13) Counted strictly, tools lose more, and still less than skills.
+- [**Take #14:**](#take-14) Neither harness sends all the tool definitions: tools get searched, skills get listed.
+- [**Take #15:**](#take-15) With skills and tools installed together, the tools still held up.
+- [**Take #16:**](#take-16) And skills did not fall further when tools were added.
+- [**Take #17:**](#take-17) The listing explains it again: what the model could read decided what it picked.
+
+These are the tricks you can try to fix it:
+
+- [**Trick #1:**](#trick-check) Check what is actually exposed: the size of your skill listing, and whether descriptions get dropped.
+- [**Trick #2:**](#trick-budget) Raise the listing budget, if you can afford the longer requests.
+- [**Trick #3:**](#trick-enable-less) Enable fewer skills, per project.
+- [**Trick #4:**](#trick-naming) Name skills so they survive a cut listing: the action, the object, a word nobody else uses.
+- [**Trick #5:**](#trick-search) Make the skill easy to find: name it in the request, add a router skill or hook, or search instead of listing.
 
 After this post, I still install skills. I just stopped assuming they are used...
 
